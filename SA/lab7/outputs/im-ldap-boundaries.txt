@@ -1,0 +1,6 @@
+/tmp/sa7-check-ldap-boundaries.sh: OK
+Root DSE over LDAPS:
+namingContexts: dc=lab,dc=local
+Bind as absent test user:
+ldap_bind: Invalid credentials (49)
+LDAP exit: 49

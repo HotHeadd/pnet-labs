@@ -1,0 +1,17 @@
+/tmp/sa7-check-transport.sh: OK
+Interface: ens3
+Filter: host 192.168.15.241 and tcp port 443 and tcp port 45987
+URL: https://matrix.lab.local/_matrix/client/versions
+Running as user "root" and group "root". This could be dangerous.
+HTTP 200
+Running as user "root" and group "root". This could be dangerous.
+1|TCP|45987 → 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM TSval=3299083397 TSecr=0 WS=128
+2|TCP|443 → 45987 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM TSval=2830483726 TSecr=3299083397 WS=128
+3|TCP|45987 → 443 [ACK] Seq=1 Ack=1 Win=64256 Len=0 TSval=3299083398 TSecr=2830483726
+4|TLSv1|Client Hello (SNI=matrix.lab.local)
+5|TCP|443 → 45987 [ACK] Seq=1 Ack=518 Win=64768 Len=0 TSval=2830483728 TSecr=3299083400
+6|TLSv1.3|Server Hello, Change Cipher Spec, Application Data, Application Data, Application Data, Application Data
+7|TCP|45987 → 443 [ACK] Seq=518 Ack=1552 Win=62720 Len=0 TSval=3299083402 TSecr=2830483730
+8|TLSv1.3|Change Cipher Spec, Application Data
+9|TLSv1.3|Application Data, Application Data, Application Data
+10|TLSv1.3|Application Data

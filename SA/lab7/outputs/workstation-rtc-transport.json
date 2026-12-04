@@ -1,0 +1,1 @@
+[{"dtlsState": "connected", "tlsVersion": "FEFD", "dtlsCipher": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "srtpCipher": "SRTP_AES128_CM_HMAC_SHA1_80", "protocol": "udp", "remoteAddress": "192.168.15.243", "remotePort": 51200, "rttSeconds": 0.002}]

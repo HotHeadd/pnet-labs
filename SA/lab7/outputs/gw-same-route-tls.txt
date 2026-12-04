@@ -1,0 +1,35 @@
+/tmp/sa7-check-same-route-tls.sh: OK
+
+[http] http://matrix-control.lab.local:18443/_matrix/client/versions via http://10.70.20.20:8088/_matrix/client/versions
+Interface: lo; capture filter: host 127.0.0.1 and tcp port 18443
+HTTP status: 200; TLS verify: 0
+Decoded requests with visible URI: 1
+1|TCP|57076 → 18443 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=3866457833 TSecr=0 WS=128
+2|TCP|18443 → 57076 [SYN, ACK] Seq=0 Ack=1 Win=65483 Len=0 MSS=65495 SACK_PERM TSval=3866457833 TSecr=3866457833 WS=128
+3|TCP|57076 → 18443 [ACK] Seq=1 Ack=1 Win=65536 Len=0 TSval=3866457833 TSecr=3866457833
+4|HTTP|GET /_matrix/client/versions HTTP/1.1 
+5|TCP|18443 → 57076 [ACK] Seq=1 Ack=117 Win=65408 Len=0 TSval=3866457833 TSecr=3866457833
+6|TCP|HTTP/1.1 200 OK  [TCP segment of a reassembled PDU]
+7|TCP|57076 → 18443 [ACK] Seq=117 Ack=2075 Win=87040 Len=0 TSval=3866457837 TSecr=3866457837
+8|HTTP/JSON|HTTP/1.1 200 OK , JSON (application/json)
+9|TCP|57076 → 18443 [ACK] Seq=117 Ack=2080 Win=87040 Len=0 TSval=3866457838 TSecr=3866457837
+10|TCP|57076 → 18443 [FIN, ACK] Seq=117 Ack=2080 Win=87040 Len=0 TSval=3866457839 TSecr=3866457837
+
+[https] https://matrix-control.lab.local:18443/_matrix/client/versions via http://10.70.20.20:8088/_matrix/client/versions
+Interface: lo; capture filter: host 127.0.0.1 and tcp port 18443
+HTTP status: 200; TLS verify: 0
+Decoded requests with visible URI: 0
+1|TCP|32860 → 18443 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=3866462647 TSecr=0 WS=128
+2|TCP|18443 → 32860 [SYN, ACK] Seq=0 Ack=1 Win=65483 Len=0 MSS=65495 SACK_PERM TSval=3866462647 TSecr=3866462647 WS=128
+3|TCP|32860 → 18443 [ACK] Seq=1 Ack=1 Win=65536 Len=0 TSval=3866462647 TSecr=3866462647
+4|TLSv1|Client Hello (SNI=matrix-control.lab.local)
+5|TCP|18443 → 32860 [ACK] Seq=1 Ack=518 Win=65024 Len=0 TSval=3866462650 TSecr=3866462650
+6|TLSv1.3|Server Hello, Change Cipher Spec, Application Data, Application Data, Application Data, Application Data
+7|TCP|32860 → 18443 [ACK] Seq=518 Ack=1424 Win=76416 Len=0 TSval=3866462652 TSecr=3866462652
+8|TLSv1.3|Change Cipher Spec, Application Data
+9|TLSv1.3|Application Data
+10|TLSv1.3|Application Data
+
+Response bodies are byte-identical:
+2ec92b83dc7f680e42c1a4f8df13e5d1858cf107c0fec2612e9110b8a322317d  http.json
+2ec92b83dc7f680e42c1a4f8df13e5d1858cf107c0fec2612e9110b8a322317d  https.json

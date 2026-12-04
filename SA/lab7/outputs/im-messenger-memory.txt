@@ -1,0 +1,11 @@
+MemoryCurrent=356294656
+TasksCurrent=79
+Id=openfire.service
+ActiveState=active
+MemoryCurrent=98263040
+TasksCurrent=18
+Id=synapse.service
+ActiveState=active
+               total        used        free      shared  buff/cache   available
+Mem:            5925        1704         258          59        4325        4221
+Swap:              0           0           0

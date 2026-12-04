@@ -1,0 +1,17 @@
+/tmp/sa7-check-transport.sh: OK
+Interface: ens4
+Filter: host 10.70.20.20 and tcp port 8088 and tcp port 45987
+URL: http://10.70.20.20:8088/_matrix/client/versions
+Running as user "root" and group "root". This could be dangerous.
+HTTP 200
+Running as user "root" and group "root". This could be dangerous.
+1|TCP|45987 → 8088 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM TSval=1726260639 TSecr=0 WS=128
+2|TCP|8088 → 45987 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM TSval=2158830672 TSecr=1726260639 WS=128
+3|TCP|45987 → 8088 [ACK] Seq=1 Ack=1 Win=64256 Len=0 TSval=1726260640 TSecr=2158830672
+4|HTTP|GET /_matrix/client/versions HTTP/1.1 
+5|TCP|8088 → 45987 [ACK] Seq=1 Ack=103 Win=65152 Len=0 TSval=2158830673 TSecr=1726260640
+6|TCP|HTTP/1.1 200 OK  [TCP segment of a reassembled PDU]
+7|HTTP/JSON|HTTP/1.1 200 OK , JSON (application/json)
+8|TCP|45987 → 8088 [ACK] Seq=103 Ack=2075 Win=62208 Len=0 TSval=1726260643 TSecr=2158830675
+9|TCP|45987 → 8088 [ACK] Seq=103 Ack=2080 Win=62208 Len=0 TSval=1726260643 TSecr=2158830675
+10|TCP|45987 → 8088 [FIN, ACK] Seq=103 Ack=2080 Win=62464 Len=0 TSval=1726260643 TSecr=2158830675

@@ -10,10 +10,9 @@ allowed={
   'ip saddr { 10.70.10.30, 10.70.20.20 } tcp dport { 80, 443 } accept'],
  'sa7-im':[
   'ip saddr 10.70.20.10 tcp dport { 5222, 5223, 5269, 5280, 8088 } accept'],
- 'sa7-rtc':[
-  'ip saddr 10.70.10.10 tcp dport { 3000, 7880, 8080 } accept',
-  'ip saddr 192.168.15.0/24 tcp dport 7881 accept',
-  'ip saddr 192.168.15.0/24 udp dport 50000-60000 accept']}
+  'sa7-rtc':[
+   'ip saddr 10.70.10.10 tcp dport { 3000, 7880, 8080 } accept',
+   'ip saddr 192.168.15.0/24 udp dport 50000-60000 accept']}
 if host not in allowed:raise SystemExit('Unexpected host: '+host)
 # Не очищаем таблицы Docker. Перезагрузка файла заменяет только правила sa7.
 text='''#!/usr/sbin/nft -f

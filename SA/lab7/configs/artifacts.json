@@ -31,6 +31,12 @@
       "bytes": 206580
     },
     {
+      "file": "lk_2.20.2_linux_amd64.tar.gz",
+      "node": "rtc",
+      "sha256": "41c390c706c4423d02c514918bcbcad2da0d1336d06ac7d62f74e04392925c0b",
+      "bytes": 42694936
+    },
+    {
       "file": "spark_3_0_2.deb",
       "node": "workstation",
       "sha256": "39b03b4f4363bc053d2c5ed0c7452f97ced38a1c307ab77ce7f8b0e36459f498",
