@@ -1,0 +1,3 @@
+/tmp/sa7-configure-meet.py: OK
+Created symlink /etc/systemd/system/multi-user.target.wants/sa7-meet.service → /etc/systemd/system/sa7-meet.service.
+Meet upstream 489508e: /call; external JWT endpoint; built-in token endpoint blocked at GW

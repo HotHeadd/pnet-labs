@@ -1,0 +1,3 @@
+/tmp/sa7-sa7-trust-probe.py: OK
+GnuTLS automatic trust count: 122
+GnuTLS explicit PEM trust count: 122

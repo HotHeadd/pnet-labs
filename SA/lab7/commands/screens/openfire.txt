@@ -1,0 +1,4 @@
+clear
+sudo systemctl is-active openfire
+sudo ss -lnt '( sport = :5222 or sport = :5223 or sport = :5280 or sport = :9090 )'
+sudo -u postgres psql -X -P pager=off -d openfire -c "SELECT name,propvalue FROM ofproperty WHERE name IN ('xmpp.domain','provider.auth.className','ldap.host','ldap.port','xmpp.client.tls.policy') ORDER BY name;"

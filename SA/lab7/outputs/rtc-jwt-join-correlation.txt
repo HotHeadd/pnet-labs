@@ -1,0 +1,8 @@
+{"event": "oidc_login", "identity": "charlie", "request_id": "4d4a166d8f82e69ee195f3009c499593"}
+{"correlation_id": "d1d389188c25cad2056ca2db358dc0f4", "event": "jwt_issued", "identity": "bob", "request_id": "d1d389188c25cad2056ca2db358dc0f4", "room": "sa7-demo", "ttl": 120}
+{"correlation_id": "d1d389188c25cad2056ca2db358dc0f4", "event": "participant_joined", "identity": "bob", "request_id": "local", "room": "sa7-demo"}
+{"correlation_id": "63f4627ad292dbb2be3411e670e2a11a", "event": "jwt_issued", "identity": "charlie", "request_id": "63f4627ad292dbb2be3411e670e2a11a", "room": "sa7-demo", "ttl": 120}
+{"correlation_id": "63f4627ad292dbb2be3411e670e2a11a", "event": "participant_joined", "identity": "charlie", "request_id": "local", "room": "sa7-demo"}
+{"correlation_id": "b715b1b242daa08bb30752db6538afc8", "event": "jwt_issued", "identity": "alice", "request_id": "b715b1b242daa08bb30752db6538afc8", "room": "sa7-demo", "ttl": 120}
+{"correlation_id": "1ab0e2828cbd676415bb2a5bff1adf42", "event": "jwt_issued", "identity": "alice", "request_id": "1ab0e2828cbd676415bb2a5bff1adf42", "room": "sa7-demo", "ttl": 120}
+{"correlation_id": "1ab0e2828cbd676415bb2a5bff1adf42", "event": "participant_joined", "identity": "alice", "request_id": "local", "room": "sa7-demo"}

@@ -1,0 +1,34 @@
+/tmp/sa7-check-installation.sh: OK
+sa7-workstation
+status: done
+lo               UNKNOWN        127.0.0.1/8 
+ens3             UP             192.168.15.244/24 
+running
+    PID     ELAPSED COMMAND
+    787       00:24 unattended-upgr
+dpkg-query: no packages found matching xorg
+dpkg-query: no packages found matching xfce4
+dpkg-query: no packages found matching lightdm
+dpkg-query: no packages found matching xdotool
+dpkg-query: no packages found matching openjdk-17-jre
+dpkg-query: no packages found matching gajim
+dpkg-query: no packages found matching libnss3-tools
+dpkg-query: no packages found matching nmap
+xterm  not-installed
+/var/log/sa7-install-workstation.log
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xinit/xinit_1.4.1-0ubuntu5_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xinput/xinput_1.6.4-1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xorg-server/xserver-common_21.1.12-1ubuntu1.9_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xorg-server/xserver-xorg-core_21.1.12-1ubuntu1.9_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xserver-xorg-input-libinput/xserver-xorg-input-libinput_1.4.0-1ubuntu24.04.1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xorg/xserver-xorg-input-all_7.7%2b23ubuntu3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xorg/xserver-xorg_7.7%2b23ubuntu3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/libg/libglvnd/libopengl0_1.7.0-1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/libg/libglu/libglu1-mesa_9.0.2-1.1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xorg-docs/xorg-docs-core_1.7.1-1.2_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/x/xterm/xterm_390-1ubuntu3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/x/xorg/xorg_7.7%2b23ubuntu3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/x/xdotool/libxdo3_3.20160805.1-5build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/nmap/nmap_7.94%2bgit20230807.3be01efb1%2bdfsg-3build2_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/x/xdotool/xdotool_3.20160805.1-5build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?

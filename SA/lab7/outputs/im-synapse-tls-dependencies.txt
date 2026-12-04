@@ -1,0 +1,15 @@
+Requirement already satisfied: pyOpenSSL in /usr/lib/python3/dist-packages (23.2.0)
+Collecting pyOpenSSL
+  Downloading pyopenssl-26.5.1-py3-none-any.whl.metadata (23 kB)
+Requirement already satisfied: cryptography<52,>=49.0.0 in /opt/synapse/venv/lib/python3.12/site-packages (from pyOpenSSL) (51.0.1)
+Requirement already satisfied: typing-extensions>=4.9 in /opt/synapse/venv/lib/python3.12/site-packages (from pyOpenSSL) (4.16.0)
+Requirement already satisfied: cffi>=2.0.0 in /opt/synapse/venv/lib/python3.12/site-packages (from cryptography<52,>=49.0.0->pyOpenSSL) (2.1.1)
+Requirement already satisfied: pycparser in /opt/synapse/venv/lib/python3.12/site-packages (from cffi>=2.0.0->cryptography<52,>=49.0.0->pyOpenSSL) (3.12)
+Downloading pyopenssl-26.5.1-py3-none-any.whl (56 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.9/56.9 kB 530.1 kB/s eta 0:00:00
+Installing collected packages: pyOpenSSL
+  Attempting uninstall: pyOpenSSL
+    Found existing installation: pyOpenSSL 23.2.0
+    Not uninstalling pyopenssl at /usr/lib/python3/dist-packages, outside environment /opt/synapse/venv
+    Can't uninstall 'pyOpenSSL'. No files were found to uninstall.
+Successfully installed pyOpenSSL-26.5.1

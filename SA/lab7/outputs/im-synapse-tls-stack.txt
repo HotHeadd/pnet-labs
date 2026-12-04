@@ -1,0 +1,62 @@
+Requirement already satisfied: Twisted in /usr/lib/python3/dist-packages (24.3.0)
+Collecting Twisted
+  Downloading twisted-26.10.0-py3-none-any.whl.metadata (15 kB)
+Requirement already satisfied: service-identity in /usr/lib/python3/dist-packages (24.1.0)
+Collecting service-identity
+  Downloading service_identity-26.1.0-py3-none-any.whl.metadata (4.8 kB)
+Requirement already satisfied: attrs>=22.2.0 in /usr/lib/python3/dist-packages (from Twisted) (23.2.0)
+Collecting automat>=24.8.1 (from Twisted)
+  Downloading automat-25.4.16-py3-none-any.whl.metadata (8.4 kB)
+Requirement already satisfied: constantly>=15.1 in /usr/lib/python3/dist-packages (from Twisted) (23.10.4)
+Requirement already satisfied: hyperlink>=18.0.0 in /usr/lib/python3/dist-packages (from Twisted) (21.0.0)
+Requirement already satisfied: incremental>=24.7.0 in /opt/synapse/venv/lib/python3.12/site-packages (from Twisted) (24.11.0)
+Requirement already satisfied: typing-extensions>=4.13.2 in /opt/synapse/venv/lib/python3.12/site-packages (from Twisted) (4.16.0)
+Collecting zope-interface>=8 (from Twisted)
+  Downloading zope_interface-8.7-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl.metadata (48 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 48.0/48.0 kB 830.0 kB/s eta 0:00:00
+Requirement already satisfied: cryptography>=47 in /opt/synapse/venv/lib/python3.12/site-packages (from service-identity) (51.0.1)
+Requirement already satisfied: cffi>=2.0.0 in /opt/synapse/venv/lib/python3.12/site-packages (from cryptography>=47->service-identity) (2.1.1)
+Requirement already satisfied: packaging>=17.0 in /usr/lib/python3/dist-packages (from incremental>=24.7.0->Twisted) (24.0)
+Requirement already satisfied: pycparser in /opt/synapse/venv/lib/python3.12/site-packages (from cffi>=2.0.0->cryptography>=47->service-identity) (3.12)
+Downloading twisted-26.10.0-py3-none-any.whl (3.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 1.7 MB/s eta 0:00:00
+Downloading service_identity-26.1.0-py3-none-any.whl (11 kB)
+Downloading automat-25.4.16-py3-none-any.whl (42 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.8/42.8 kB 872.6 kB/s eta 0:00:00
+Downloading zope_interface-8.7-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl (284 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 284.2/284.2 kB 522.2 kB/s eta 0:00:00
+Installing collected packages: zope-interface, automat, Twisted, service-identity
+  Attempting uninstall: zope-interface
+    Found existing installation: zope.interface 6.1
+    Not uninstalling zope-interface at /usr/lib/python3/dist-packages, outside environment /opt/synapse/venv
+    Can't uninstall 'zope.interface'. No files were found to uninstall.
+  Attempting uninstall: automat
+    Found existing installation: Automat 22.10.0
+    Not uninstalling automat at /usr/lib/python3/dist-packages, outside environment /opt/synapse/venv
+    Can't uninstall 'Automat'. No files were found to uninstall.
+  Attempting uninstall: Twisted
+    Found existing installation: Twisted 24.3.0
+    Not uninstalling twisted at /usr/lib/python3/dist-packages, outside environment /opt/synapse/venv
+    Can't uninstall 'Twisted'. No files were found to uninstall.
+  Attempting uninstall: service-identity
+    Found existing installation: service-identity 24.1.0
+    Not uninstalling service-identity at /usr/lib/python3/dist-packages, outside environment /opt/synapse/venv
+    Can't uninstall 'service-identity'. No files were found to uninstall.
+Successfully installed Twisted-26.10.0 automat-25.4.16 service-identity-26.1.0 zope-interface-8.7
+Traceback (most recent call last):
+  File "/tmp/sa7-check-twisted.py", line 2, in <module>
+    from twisted.internet import task,defer
+  File "/opt/synapse/venv/lib/python3.12/site-packages/twisted/internet/task.py", line 20, in <module>
+    from twisted.internet.base import DelayedCall
+  File "/opt/synapse/venv/lib/python3.12/site-packages/twisted/internet/base.py", line 53, in <module>
+    from ._signals import SignalHandling, _WithoutSignalHandling, _WithSignalHandling
+  File "/opt/synapse/venv/lib/python3.12/site-packages/twisted/internet/_signals.py", line 55, in <module>
+    from . import fdesc, process
+  File "/opt/synapse/venv/lib/python3.12/site-packages/twisted/internet/process.py", line 39, in <module>
+    from twisted.internet._baseprocess import BaseProcess
+  File "/opt/synapse/venv/lib/python3.12/site-packages/twisted/internet/_baseprocess.py", line 17, in <module>
+    class BaseProcess:
+  File "/opt/synapse/venv/lib/python3.12/site-packages/twisted/internet/_baseprocess.py", line 21, in BaseProcess
+    proto: IProcessProtocol | None = None
+           ~~~~~~~~~~~~~~~~~^~~~~~
+TypeError: unsupported operand type(s) for |: 'InterfaceClass' and 'NoneType'

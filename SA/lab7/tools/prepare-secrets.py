@@ -25,11 +25,15 @@ def run(args):
     r=subprocess.run(['openssl']+args,cwd=str(pki),stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     if r.returncode:
         raise SystemExit('OpenSSL step failed: '+args[0])
+# Один набор расширений: OpenSSL 1.1.1 на PNET-хосте может добавить
+# basicConstraints повторно при сочетании стандартного v3_ca и -addext.
+ca_config=pki/'ca-openssl.cnf'
+ca_config.write_text('[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=no\n'
+    '[dn]\nCN=SA7 Lab CA\n[ca]\nbasicConstraints=critical,CA:TRUE\n'
+    'keyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n')
 if not (pki/'ca.crt').exists():
     run(['req','-x509','-nodes','-newkey','rsa:3072','-days','365',
-        '-keyout','ca.key','-out','ca.crt','-subj','/CN=SA7 Lab CA',
-        '-addext','basicConstraints=critical,CA:TRUE',
-        '-addext','keyUsage=critical,keyCertSign,cRLSign'])
+        '-keyout','ca.key','-out','ca.crt','-config',str(ca_config)])
 for node,dns in [('gw',['xmpp.lab.local','xmpp-tcp.lab.local','matrix.lab.local',
                          'rtc.lab.local','sso.lab.local']),
                  ('im',['xmpp.lab.local','xmpp-tcp.lab.local','directory.sa7.test','im.sa7.test'])]:

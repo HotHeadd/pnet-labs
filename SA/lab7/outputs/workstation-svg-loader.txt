@@ -1,0 +1,67 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+shared-mime-info is already the newest version (2.4-4).
+shared-mime-info set to manually installed.
+Suggested packages:
+  librsvg2-bin
+The following NEW packages will be installed:
+  librsvg2-2 librsvg2-common
+0 upgraded, 2 newly installed, 0 to remove and 23 not upgraded.
+Need to get 2153 kB of archives.
+After this operation, 6851 kB of additional disk space will be used.
+Get:1 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 librsvg2-2 amd64 2.58.0+dfsg-1ubuntu0.1 [2141 kB]
+Get:2 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 librsvg2-common amd64 2.58.0+dfsg-1ubuntu0.1 [11.8 kB]
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+Fetched 2153 kB in 3s (714 kB/s)
+Selecting previously unselected package librsvg2-2:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 129637 files and directories currently installed.)
+Preparing to unpack .../librsvg2-2_2.58.0+dfsg-1ubuntu0.1_amd64.deb ...
+Unpacking librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+Selecting previously unselected package librsvg2-common:amd64.
+Preparing to unpack .../librsvg2-common_2.58.0+dfsg-1ubuntu0.1_amd64.deb ...
+Unpacking librsvg2-common:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+Setting up librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+Setting up librsvg2-common:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Processing triggers for libgdk-pixbuf-2.0-0:amd64 (2.42.10+dfsg-3ubuntu3.3) ...
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+Restarting services...
+ systemctl restart sa7-spark.service
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart unattended-upgrades.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ labadmin @ session #6: login[1219]
+ labadmin @ user manager service: systemd[1108]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Pending kernel upgrade
+----------------------
+
+Newer kernel available
+
+The currently running kernel version is 6.8.0-147-generic which is not the 
+expected kernel version 6.8.0-151-generic.
+
+Restarting the system to load the new kernel will not be handled automatically, 
+so you should consider rebooting.
+

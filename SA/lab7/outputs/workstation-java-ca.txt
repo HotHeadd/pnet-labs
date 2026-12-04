@@ -1,0 +1,2 @@
+/tmp/sa7-check-java-ca.py: OK
+debian:sa7-ca.pem, Dec 4, 2026, trustedCertEntry, 

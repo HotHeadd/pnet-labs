@@ -1,0 +1,4 @@
+/tmp/sa7-configure-livekit.py: OK
+Created symlink /etc/systemd/system/multi-user.target.wants/livekit.service → /etc/systemd/system/livekit.service.
+livekit-server version 1.13.11
+LiveKit: ICE 192.168.15.243 ens4; room auto_create=false; max participants=6

@@ -1,0 +1,25 @@
+port: 7880
+bind_addresses:
+- 0.0.0.0
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 60000
+  use_external_ip: false
+  node_ip: 192.168.15.243
+  interfaces:
+    includes:
+    - ens4
+room:
+  auto_create: false
+  empty_timeout: 120
+  max_participants: 6
+keys:
+  '[server-only key]': '[server-only secret]'
+logging:
+  level: info
+  json: true
+webhook:
+  api_key: '[server-only key]'
+  urls:
+  - http://127.0.0.1:8080/livekit/jwt/webhook

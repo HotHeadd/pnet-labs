@@ -1,0 +1,32 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+You might want to run 'apt --fix-broken install' to correct these.
+The following packages have unmet dependencies:
+ default-jre-headless : Depends: openjdk-21-jre-headless but it is not going to be installed
+E: Unmet dependencies. Try 'apt --fix-broken install' with no packages (or specify a solution).
+default-jre-headless:
+  Installed: (none)
+  Candidate: 2:1.21-75+exp1
+  Version table:
+     2:1.21-75+exp1 500
+        500 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+libgtk-3-0t64:
+  Installed: (none)
+  Candidate: 3.24.41-4ubuntu1.3
+  Version table:
+     3.24.41-4ubuntu1.3 500
+        500 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+     3.24.41-4ubuntu1.1 500
+        500 https://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+     3.24.41-4ubuntu1 500
+        500 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+libasound2t64:
+  Installed: (none)
+  Candidate: 1.2.11-1ubuntu0.6
+  Version table:
+     1.2.11-1ubuntu0.6 500
+        500 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 https://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+     1.2.11-1build2 500
+        500 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages

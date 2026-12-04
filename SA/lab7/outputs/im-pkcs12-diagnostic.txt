@@ -1,0 +1,18 @@
+OPENSSL_EXIT=139
+bash: line 1: 31023 Segmentation fault      sudo openssl pkcs12 -export -name xmpp -inkey /opt/sa7/tls/im.key -in /opt/sa7/tls/im.crt -certfile /opt/sa7/tls/ca.crt -out /etc/openfire/security/identity.p12 -passout file:/root/sa7-private/openfire-keystore.pw
+3836 bytes /etc/openfire/security/identity.p12
+Dec 04 06:59:22 sa7-im systemd[1]: systemd-udevd.service: Deactivated successfully.
+Dec 04 06:59:22 sa7-im systemd[1]: Stopped systemd-udevd.service - Rule-based Manager for Device Events and Files.
+Dec 04 06:59:22 sa7-im systemd[1]: Starting systemd-udevd.service - Rule-based Manager for Device Events and Files...
+Dec 04 06:59:22 sa7-im systemd[1]: Started systemd-journald.service - Journal Service.
+Dec 04 07:00:13 sa7-im kernel: I/O error, dev fd0, sector 0 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+Dec 04 07:00:13 sa7-im kernel: floppy: error 10 while reading block 0
+Dec 04 07:02:06 sa7-im kernel: audit: type=1400 audit(1796356926.939:129): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=25626 comm="apparmor_parser"
+Dec 04 07:02:08 sa7-im kernel: audit: type=1400 audit(1796356928.224:130): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=25707 comm="apparmor_parser"
+Dec 04 07:46:10 sa7-im kernel: workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 128 times, consider switching to WQ_UNBOUND
+Dec 04 08:26:06 sa7-im kernel: workqueue: ata_sff_pio_task hogged CPU for >10000us 8 times, consider switching to WQ_UNBOUND
+Dec 04 09:31:23 sa7-im kernel: workqueue: drain_vmap_area_work hogged CPU for >10000us 64 times, consider switching to WQ_UNBOUND
+Dec 04 11:47:01 sa7-im kernel: evm: overlay not supported
+Dec 04 11:48:36 sa7-im kernel: workqueue: blk_mq_run_work_fn hogged CPU for >10000us 4 times, consider switching to WQ_UNBOUND
+Dec 04 12:02:52 sa7-im kernel: traps: openssl[30782] general protection fault ip:611e59385098 sp:7ffd24f4ab68 error:0 in openssl[611e59311000+75000]
+Dec 04 12:09:26 sa7-im kernel: traps: openssl[31024] general protection fault ip:59273973f098 sp:7ffc99df5078 error:0 in openssl[5927396cb000+75000]

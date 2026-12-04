@@ -1,0 +1,53 @@
+{
+  "artifacts": [
+    {
+      "file": "openfire_5.1.2_all.deb",
+      "node": "im",
+      "sha256": "354e14ebf80c03eee05649a43d52338a77797bb41529a4f1486c49e784119f9d",
+      "bytes": 74676672
+    },
+    {
+      "file": "element-v1.12.36.tar.gz",
+      "node": "im",
+      "sha256": "505a513b5d7957ddec9d6a443b683ec0bf2cf550b9297f4efffb32bde770be48",
+      "bytes": 59284846
+    },
+    {
+      "file": "keycloak_26.8.2_amd64.tar",
+      "node": "im",
+      "sha256": "8dd264a8dfe5ad033d97a995a30e2ecfd5a556509d55244ae59a3a472569bd4a",
+      "bytes": 265109504
+    },
+    {
+      "file": "livekit_1.13.11_linux_amd64.tar.gz",
+      "node": "rtc",
+      "sha256": "1e9ee90ca301e1842b2887fc77cb122759756a9c8aeb4334ee91de3325ec43fb",
+      "bytes": 19464037
+    },
+    {
+      "file": "livekit-meet-489508e.tar.gz",
+      "node": "rtc",
+      "sha256": "c0efa76ec8018516d68797512a79d836e534ad4a7bfd778972c8f2401160cedf",
+      "bytes": 206580
+    },
+    {
+      "file": "spark_3_0_2.deb",
+      "node": "workstation",
+      "sha256": "39b03b4f4363bc053d2c5ed0c7452f97ced38a1c307ab77ce7f8b0e36459f498",
+      "bytes": 61179412
+    },
+    {
+      "file": "gajim-1.9.5.tar.gz",
+      "node": "workstation",
+      "sha256": "7fdf4db0eb16a7ebc679c2360f145f64e0abcff0f16913c45f92c8eb8d87563c",
+      "bytes": 4723544
+    }
+  ],
+  "keycloak": {
+    "tag": "26.8.2",
+    "index_sha256": "7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3",
+    "amd64_manifest_sha256": "75b5c435a83b530caba5923922f93d47b2e3f8b4ad9e79200581122996653e55",
+    "config_sha256": "4938c322f47d3736c580fc57bb335d35c784489bc7e6d8fbbd52dbdd1b27e72e"
+  },
+  "meet_commit": "489508e43b4a8fb6bce1137b48cd029e20d940b8"
+}

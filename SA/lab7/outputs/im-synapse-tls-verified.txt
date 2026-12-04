@@ -1,0 +1,4 @@
+1.165.0 25.5.0 26.1.0
+/tmp/sa7-check-twisted.py:8: DeprecationWarning: Using readBody with a transport that does not have an abortConnection method
+  body=yield readBody(r);print('Twisted HTTPS status:',r.code,'body bytes:',len(body))
+Twisted HTTPS status: 200 body bytes: 6517

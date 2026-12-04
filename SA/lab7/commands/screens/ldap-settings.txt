@@ -1,0 +1,3 @@
+clear
+sudo ldapsearch -LLL -Q -Y EXTERNAL -H ldapi:/// -b cn=config -s base olcTLSCertificateFile olcTLSCertificateKeyFile olcTLSCACertificateFile
+sudo ss -lnt '( sport = :389 or sport = :636 )'

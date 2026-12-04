@@ -1,0 +1,16 @@
+[Unit]
+Description=SA7 Synapse
+After=network-online.target postgresql.service nginx.service
+Wants=network-online.target
+[Service]
+User=synapse
+Group=synapse
+WorkingDirectory=/var/lib/synapse
+Environment=SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+Environment=REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+ExecStart=/opt/synapse/venv/bin/python -m synapse.app.homeserver --config-path /etc/synapse/homeserver.yaml
+Restart=on-failure
+RestartSec=10
+UMask=0027
+[Install]
+WantedBy=multi-user.target

@@ -11,6 +11,7 @@ p.add_argument('node',choices=['gw','im','rtc','workstation'])
 p.add_argument('command',nargs='?')
 p.add_argument('--file',type=Path)
 p.add_argument('--background',action='store_true')
+p.add_argument('--upload-only',action='store_true',help='Передать и проверить файл, не выполнять')
 p.add_argument('--output',type=Path)
 a=p.parse_args()
 if bool(a.file)==bool(a.command):
@@ -22,7 +23,7 @@ if a.file:
     unit='sa7-'+a.file.stem
     log='/var/log/'+unit+'.log'
     interpreter='python3' if a.file.suffix=='.py' else 'bash'
-    start=shlex.join([interpreter,remote])
+    start='true' if a.upload_only else shlex.join([interpreter,remote])
     if a.background:
         start=shlex.join(['systemd-run','--no-block','--unit='+unit,
             '--property=Type=oneshot','--property=RemainAfterExit=yes',

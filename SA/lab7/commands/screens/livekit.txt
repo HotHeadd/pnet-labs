@@ -1,0 +1,4 @@
+clear
+sudo systemctl is-active livekit sa7-jwt sa7-meet
+livekit-server --version
+sudo cat /etc/livekit/livekit-public.yaml
