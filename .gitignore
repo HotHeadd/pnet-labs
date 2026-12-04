@@ -6,5 +6,6 @@ pnet.code-workspace
 mcp-creds.json
 __pycache__/
 .pnet-account
-.codex/
+.codex/*
+!.codex/config.toml
 .claude/
