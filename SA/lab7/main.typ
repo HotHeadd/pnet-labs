@@ -11,14 +11,15 @@
 
 = Цель работы
 
-Получить практические навыки развёртывания серверов корпоративных сообщений
-и видеоконференцсвязи, публикации через обратный прокси и интеграции с
-централизованным каталогом и поставщиком идентификации.
+Развернуть стенд варианта 1 с Openfire 5.1.2, Synapse 1.165.0 и LiveKit 1.13.11.
+Проверить, как Spark и Gajim входят по паролю OpenLDAP, а Element и Meet
+используют общую сессию Keycloak. Опубликовать сервисы через nginx на TCP 443
+и проверить передачу медиа по UDP отдельно от сигнализации.
 
 = Задание
 
-Вариант 1: Openfire и Synapse с единым входом. Развернуть независимые XMPP-
-и Matrix-сервисы, OpenLDAP, Keycloak, PostgreSQL, LiveKit и клиент LiveKit Meet.
+Вариант 1: Openfire и Synapse с единым входом. Развернуть отдельные сервисы
+XMPP и Matrix, OpenLDAP, Keycloak, PostgreSQL, LiveKit и клиент LiveKit Meet.
 Проверить сообщения и файлы, конференцию трёх участников, демонстрацию экрана,
 data-канал, единый вход, TLS и отказы доступа. Сопоставить XMPP и Matrix.
 
@@ -42,11 +43,9 @@ data-канал, единый вход, TLS и отказы доступа. Со
   [Состав узлов и связи показаны на схеме @fig-topology; адреса интерфейсов — @fig-gw-platform, @fig-im-platform, @fig-rtc-platform, @fig-ws-platform.],
 )
 
-Предусмотрены внешний сегмент клиентов, DMZ и внутренняя сеть сервисов.
-GW публикует сервисы через HTTPS; медиапакеты передаются от клиентов
-непосредственно RTC. Управление гостями выполняется с хоста PNETLab по SSH.
-
-Схема выбранного размещения показана на рисунке @fig-topology.
+Внешняя сеть `192.168.15.0/24` соединяет WORKSTATION с GW и RTC.
+GW связан с RTC через DMZ `10.70.10.0/24`, а с IM через внутреннюю
+сеть `10.70.20.0/24`. Медиапакеты идут с WORKSTATION напрямую на RTC.
 
 #figure(image("img/topology.svg", width: 100%), caption: [Сегменты и назначение узлов СА7]) <fig-topology>
 
@@ -63,14 +62,9 @@ GW публикует сервисы через HTTPS; медиапакеты п
 )
 
 Для всех узлов выбран официальный cloud-образ Ubuntu Server 24.04 LTS.
-Его SHA-256 сверена с SHA256SUMS: #raw("04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94").
-Отдельные диски и параметры cloud-init не изменяют общие образы других лаб.
-Сессия PNETLab 16 содержит GW, IM, RTC и WORKSTATION.
-
-После загрузки на каждом госте проверены имя, завершение cloud-init,
-адреса интерфейсов и SSH. Ожидаются status: done, заданные адреса и active.
-Фактические результаты показаны на рисунках @fig-gw-platform,
-@fig-im-platform, @fig-rtc-platform и @fig-ws-platform.
+Контрольная сумма образа совпала с записью в `SHA256SUMS`:
+#raw("04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94").
+Четыре ВМ запущены в сессии PNETLab 16.
 
 #figure(image("img/gw-platform.png", width: 100%), caption: [GW: завершение cloud-init, адреса трёх интерфейсов и работа SSH]) <fig-gw-platform>
 #figure(image("img/im-platform.png", width: 100%), caption: [IM: внутренняя сеть и отдельный адрес управления]) <fig-im-platform>
@@ -103,11 +97,10 @@ GW публикует сервисы через HTTPS; медиапакеты п
   [Ошибка исчезла; загрузка завершилась без отключения проверки подписи сертификата (@fig-ca-after).],
 )
 
-При проверке хранилища сертификатов обнаружены два расширения
-#raw("basicConstraints") в сертификате УЦ. OpenSSL принимал его, а GnuTLS
-не загружал весь список доверенных сертификатов. Загрузка через APT
-завершалась сообщением #raw("Duplicate extension in X.509 certificate"),
-что показано на рисунке @fig-ca-before.
+В сертификате УЦ оказалось два расширения `basicConstraints`. OpenSSL
+принимал сертификат, а GnuTLS возвращал `-430` при загрузке PEM и не
+загружал системный список УЦ. При обращении к репозиторию APT получал
+ошибку `Duplicate extension in X.509 certificate` (@fig-ca-before).
 
 #figure(image("img/ca-duplicate-extension.png", width: 100%), caption: [Повтор basicConstraints и отказ загрузки сертификатов в APT]) <fig-ca-before>
 
@@ -134,7 +127,6 @@ Charlie размещены в #raw("ou=people"), группа employees объе
 приложениями. Для LDAP указан сертификат IM, подписанный локальным УЦ.
 
 Обычный LDAP слушает только loopback, LDAPS принимает соединения на 636.
-Пути сертификатов и слушающие адреса показаны на рисунке @fig-ldap-settings.
 
 #figure(image("img/im-ldap-settings.png", width: 100%), caption: [Параметры TLS OpenLDAP и слушающие адреса]) <fig-ldap-settings>
 
@@ -221,7 +213,7 @@ SSH разрешён только с адреса PNET-хоста 192.168.15.128
 #figure(raw(read("commands/check-external-ports.sh"), block: true, lang: "bash"), caption: [Проверка выбранных TCP-портов и редиректа с рабочей станции]) <lst-external-ports>
 #figure(
   raw(read("outputs/workstation-external-ports.txt").split("\n")
-    .filter(line => not line.starts-with("Starting Nmap") and not line.starts-with("/tmp/"))
+    .filter(line => not line.starts-with("/tmp/"))
     .join("\n").trim(), block: true, lang: "text"),
   caption: [Доступность TCP-портов, редирект и результат проверки сертификата],
 ) <lst-external-ports-result>
@@ -240,7 +232,6 @@ Openfire 5.1.2 использует PostgreSQL и LDAP-провайдер аут
 Домен пользователей — #raw("xmpp.lab.local"). Для клиентского входа
 обязателен TLS; LDAP доступен по LDAPS на том же IM. Панель управления
 слушает loopback:9090, клиентские службы — внутренний адрес IM.
-Применённые параметры и адреса показаны на рисунке @fig-openfire-settings.
 
 #figure(image("img/im-openfire-settings.png", width: 100%), caption: [LDAP-провайдер, домен и обязательный TLS в Openfire]) <fig-openfire-settings>
 #figure(raw(read("configs/openfire-jvm.conf"), lang: "bash", block: true), caption: [Параметры Java для Openfire]) <lst-openfire-jvm>
@@ -260,7 +251,6 @@ Keycloak 26.8.2 работает с отдельной базой PostgreSQL. В
 Синхронизация создала Alice, Bob и Charlie. Для Synapse и LiveKit Meet
 созданы confidential-клиенты с отдельными callback URL. Password grant
 отключён, время жизни access token — 300 секунд.
-Параметры федерации и список пользователей показаны на рисунке @fig-keycloak.
 Настройка LDAP-федерации соответствует #link("https://www.keycloak.org/docs/26.8.1/server_admin/")[руководству Keycloak].
 
 #figure(image("img/im-keycloak.png", width: 100%), caption: [Realm lab, LDAP READ_ONLY, пользователи и OIDC-клиенты]) <fig-keycloak>
@@ -279,7 +269,15 @@ Synapse 1.165.0 использует PostgreSQL и принимает HTTP то�
 127.0.0.1:8008. Внешний доступ проходит через nginx и HTTPS.
 Element Web 1.12.36 размещён на IM и подключён к matrix.lab.local.
 Для входа настроен Keycloak, локальная проверка пароля отключена.
-API входа возвращает провайдер SA7 Keycloak (рисунок @fig-synapse).
+API входа возвращает провайдер SA7 Keycloak (@fig-synapse).
+Журнал IM зафиксировал запуск `synapse.service` (листинг @lst-synapse-start).
+
+#figure(
+  raw(read("outputs/im-synapse-state.txt").split("\n")
+    .find(line => line.contains("Started synapse.service")).trim(), block: true, lang: "text"),
+  caption: [Строка запуска Synapse из журнала systemd на IM],
+) <lst-synapse-start>
+
 OIDC и back-channel logout настроены по #link("https://element-hq.github.io/synapse/v1.163/openid.html")[руководству Synapse].
 
 #figure(image("img/im-synapse.png", width: 100%), caption: [Версия Synapse, loopback HTTP и доступные способы входа]) <fig-synapse>
@@ -340,8 +338,7 @@ LiveKit Server 1.13.11 использует адрес 192.168.15.243 интер
 для ICE и диапазон UDP 50000–60000. TCP 7881 указан в конфигурации SFU,
 но отфильтрован для клиентов межсетевым экраном. Автоматическое создание
 комнат выключено; комнаты создаёт авторизованный сервер выдачи токенов.
-В одной комнате разрешено до шести участников. Параметры и работающие
-службы показаны на рисунке @fig-livekit-settings.
+В одной комнате разрешено до шести участников.
 
 #figure(image("img/rtc-livekit-settings.png", width: 100%), caption: [Параметры SFU и службы LiveKit, JWT и Meet]) <fig-livekit-settings>
 #figure(raw(read("configs/sa7-jwt.service"), lang: "ini", block: true), caption: [Запуск сервиса OIDC и выдачи JWT]) <lst-jwt-service>
@@ -380,11 +377,9 @@ Alice выполнила вход в LiveKit Meet через Keycloak. Зате�
   [Charlie вошёл, выбран `192.168.15.243:50246/UDP`, три видеопотока работают (@fig-rtc-udp-rejoin).],
 )
 
-После закрытия внешнего TCP 7881 текущий сеанс продолжил работать.
-Charlie повторно авторизовался и подключился к `sa7-demo`; в браузере
-воспроизводятся три видеопотока, выбран
-`192.168.15.243:50246/UDP` (@fig-rtc-udp-rejoin). Повторный вход проверяет,
-что ранее установленное соединение не было условием успеха.
+После закрытия TCP 7881 текущий сеанс не прервался. Затем Charlie
+авторизовался заново: новый сеанс в `sa7-demo` установился по UDP
+на `192.168.15.243:50246` (@fig-rtc-udp-rejoin).
 
 #figure(image("img/workstation-rtc-udp-rejoin.png", width: 100%), caption: [Новый вход Charlie в комнату при закрытом TCP 7881]) <fig-rtc-udp-rejoin>
 
@@ -392,16 +387,11 @@ Charlie повторно авторизовался и подключился к
 
 #work-step(
   [Отправить контрольную строку Alice через data-канал.],
-  [Тема `sa7-proof` отличает сообщение проверки от сигнализации, а reliable сохраняет гарантию доставки транспорта.],
+  [По теме `sa7-proof` обработчик Bob выделяет контрольное сообщение, а `reliable: true` включает надёжный режим канала.],
   [SDK-команды для приёма Bob и отправки Alice — @lst-data-command.],
-  [Bob получит строку, тему и идентификатор `alice`.],
+  [У Bob появится `SA7 data-channel: Alice to Bob and Charlie` с темой `sa7-proof` и отправителем `alice`.],
   [У Bob получены все три значения (@fig-data-channel).],
 )
-
-Alice отправила сообщение через надёжный data-канал с темой sa7-proof.
-В браузере Bob получены исходная строка и идентификатор отправителя alice.
-На рисунке @fig-data-channel показаны реальные данные обработчика
-получения и участники соединения Bob. В фоне передаётся рабочий стол Alice.
 
 #figure(image("img/workstation-data-channel.png", width: 100%), caption: [Получение данных Alice на стороне Bob и захват рабочего стола]) <fig-data-channel>
 
@@ -438,7 +428,7 @@ Alice отправила сообщение через надёжный data-к�
 окна терминала. В профиле Bob получен и воспроизводится screen_share
 от alice; кадр терминала виден внутри конференции (рисунок @fig-screen-bob).
 
-#figure(image("img/workstation-screen-on-bob.png", width: 100%), caption: [Bob получает настоящее окно терминала Alice через LiveKit]) <fig-screen-bob>
+#figure(image("img/workstation-screen-on-bob.png", width: 100%), caption: [Окно терминала Alice в конференции на стороне Bob]) <fig-screen-bob>
 
 === Проверка срока действия JWT
 
@@ -652,46 +642,58 @@ RTT в этом замере — 2 мс. Это разовая величина,
 
 = Результаты проверок
 
+#show figure.where(kind: table): set figure.caption(position: top)
+#show table.cell: set par(justify: false, first-line-indent: 0pt)
+#show table.cell: set text(size: 12pt)
+#set table(
+  align: left + top,
+  inset: (x: 5pt, y: 4pt),
+  fill: (_, row) => if row == 0 { rgb("#f2f2f2") },
+  stroke: (_, row) => (bottom: if row == 0 { 0.7pt + gray } else { 0.35pt + luma(200) }),
+)
 #figure(
   table(
-    columns: (1fr, 1.65fr, 1fr),
-    table.header([Требование варианта 1], [Результат], [Подтверждение]),
-    [XMPP: Openfire, Spark и Gajim], [Доставка текста в обе стороны; пароль из LDAP. Файл не передан.], [@fig-gajim-chat, @fig-gajim-file-unavailable],
-    [Matrix: Synapse, PostgreSQL и Element], [Личный чат и файл с совпадающей SHA-256.], [@fig-matrix-chat, @lst-matrix-file],
-    [Учётные записи и SSO], [Трое из OpenLDAP в Keycloak. Meet → Element без повторного пароля.], [@fig-keycloak, @fig-matrix-alice],
-    [LiveKit: трое, захват окна и данные], [Три профиля в комнате; получены окно и сообщение data-канала.], [@fig-rtc-udp-rejoin, @fig-screen-bob, @fig-data-channel],
-    [GW: HTTPS и фильтрация], [HTTP → HTTPS, 5222 и 7881 недоступны клиенту, медиапоток по UDP.], [@lst-external-ports-result, @lst-rtc-udp],
+    columns: (1.1fr, 1.7fr, .8fr),
+    table.header([*Требование*], [*Результат*], [*Материалы*]),
+    [XMPP: Openfire, Spark и Gajim], [Доставка текста в обе стороны; пароль из LDAP. Файл не передан.], [Рис.~@fig-gajim-chat, @fig-gajim-file-unavailable],
+    [Matrix: Synapse, PostgreSQL и Element], [Личный чат и файл с совпадающей SHA-256.], [Рис.~@fig-matrix-chat; лист.~@lst-matrix-file],
+    [Учётные записи и SSO], [Трое из OpenLDAP в Keycloak. Meet → Element без повторного пароля.], [Рис.~@fig-keycloak, @fig-matrix-alice],
+    [LiveKit: трое, захват окна и данные], [Три профиля в комнате; получены окно и сообщение data-канала.], [Рис.~@fig-rtc-udp-rejoin, @fig-screen-bob, @fig-data-channel],
+    [GW: HTTPS и фильтрация], [HTTP → HTTPS, 5222 и 7881 недоступны клиенту, медиапоток по UDP.], [Лист.~@lst-external-ports-result, @lst-rtc-udp],
   ),
   caption: [Результаты по обязательным блокам варианта 1],
 ) <tab-variant>
 
+#[
+#show figure.where(kind: table): set block(breakable: true)
 #figure(
   table(
-    columns: (1.2fr, 1fr, 1.2fr, .8fr),
-    table.header([Сценарий], [Ожидалось], [Получено], [Подтверждение]),
-    [OpenLDAP: поиск по LDAPS], [Три записи], [Alice, Bob, Charlie], [@fig-ldap-users],
-    [OpenLDAP: Root DSE], [Опубликован контекст], [`dc=lab,dc=local`], [@fig-ldap-boundaries],
-    [OpenLDAP: неверный bind], [Отказ], [LDAP 49], [@fig-ldap-boundaries],
-    [Keycloak: синхронизация], [Три записи], [Три записи в realm lab], [@fig-keycloak],
-    [Keycloak: callback], [Форма входа], [HTTP 200], [@fig-identity-checks],
-    [Keycloak: неверный callback], [Отказ], [HTTP 400], [@fig-identity-checks],
-    [Openfire: внешний TLS], [Вход двух клиентов], [Spark и Gajim онлайн], [@fig-gajim-chat],
-    [Openfire: двусторонний чат], [Два сообщения], [Оба получены], [@fig-xmpp-file-result],
-    [Openfire: прямой TCP 5222], [Нет соединения], [filtered], [@lst-external-ports-result],
-    [Synapse: вход из Meet], [Без нового пароля], [Alice вошла в Element], [@fig-matrix-alice],
-    [Synapse: чат и файл], [Ответ и совпадение SHA-256], [Ответ получен, хэши равны], [@lst-matrix-file],
-    [Synapse: пароль без OIDC], [Отказ], [HTTP 400], [@fig-identity-checks],
-    [GW: HTTP → HTTPS], [Редирект], [HTTP 308], [@lst-external-ports-result],
-    [GW: HTTPS Matrix], [HTTP 200, доверенный УЦ], [HTTP 200, TLS verify 0], [@lst-external-ports-result],
-    [GW: внешний доступ к backend], [Прикладные порты IM и RTC отфильтрованы], [filtered], [@lst-external-ports-result],
-    [Контрольный маршрут: HTTP → HTTPS], [Одинаковый ответ; URI скрыт после TLS], [200 / 200; SHA-256 совпала; видимый URI 1 / 0], [@lst-same-route-result],
-    [RTC: `lk room join`], [Подключение через GW], [Вход и выход 0], [@fig-rtc-cli],
-    [RTC: повторный вход Charlie], [Соединение по UDP], [Три потока], [@fig-rtc-udp-rejoin],
-    [RTC: экран и data-канал], [Окно и строка у Bob], [Получены оба], [@fig-screen-bob, @fig-data-channel],
-    [RTC: JWT], [200 с валидным, 401 без JWT и по истечении], [Валидация: 200 / 401 / 401; WebSocket: 401 / 401], [@fig-rtc-token-validation],
+    columns: (1.25fr, 1.15fr, 1.3fr, .65fr),
+    table.header([*Сценарий*], [*Ожидалось*], [*Получено*], [*Материалы*]),
+    [OpenLDAP: поиск по LDAPS], [Три записи], [Alice, Bob, Charlie], [Рис.~@fig-ldap-users],
+    [OpenLDAP: Root DSE], [Опубликован контекст], [`dc=lab,dc=local`], [Рис.~@fig-ldap-boundaries],
+    [OpenLDAP: неверный bind], [Отказ], [LDAP 49], [Рис.~@fig-ldap-boundaries],
+    [Keycloak: синхронизация], [Три записи], [Три записи в realm lab], [Рис.~@fig-keycloak],
+    [Keycloak: callback], [Форма входа], [HTTP 200], [Рис.~@fig-identity-checks],
+    [Keycloak: неверный callback], [Отказ], [HTTP 400], [Рис.~@fig-identity-checks],
+    [Openfire: внешний TLS], [Вход двух клиентов], [Spark и Gajim онлайн], [Рис.~@fig-gajim-chat],
+    [Openfire: двусторонний чат], [Два сообщения], [Оба получены], [Рис.~@fig-xmpp-file-result],
+    [Openfire: прямой TCP 5222], [Нет соединения], [`filtered`], [Лист.~@lst-external-ports-result],
+    [Synapse: вход из Meet], [Без нового пароля], [Alice вошла в Element], [Рис.~@fig-matrix-alice],
+    [Synapse: чат и файл], [Ответ и совпадение SHA-256], [Ответ получен, хэши равны], [Лист.~@lst-matrix-file],
+    [Synapse: пароль без OIDC], [Отказ], [HTTP 400], [Рис.~@fig-identity-checks],
+    [GW: HTTP → HTTPS], [Редирект], [HTTP 308], [Лист.~@lst-external-ports-result],
+    [GW: HTTPS Matrix], [HTTP 200, доверенный УЦ], [HTTP 200, TLS verify 0], [Лист.~@lst-external-ports-result],
+    [GW: внешний доступ к backend], [IM и RTC отфильтрованы], [`filtered`], [Лист.~@lst-external-ports-result],
+    [Контрольный маршрут: HTTP → HTTPS], [Одинаковый ответ; URI скрыт после TLS], [200 / 200; хэши равны; URI виден в 1 / 0 трасс], [Лист.~@lst-same-route-result],
+    [RTC: `lk room join`], [Подключение через GW], [Вход и код выхода 0], [Рис.~@fig-rtc-cli],
+    [RTC: повторный вход Charlie], [Соединение по UDP], [UDP, три потока], [Рис.~@fig-rtc-udp-rejoin],
+    [RTC: экран и канал данных], [Окно и строка у Bob], [Оба получены], [Рис.~@fig-screen-bob, @fig-data-channel],
+    [RTC: JWT], [200 с действующим JWT, иначе 401], [Валидация: 200 / 401 / 401; WebSocket: 401 / 401], [Рис.~@fig-rtc-token-validation],
   ),
   caption: [Ожидаемые и фактические результаты проверок],
 ) <tab-results>
+]
 
 == Сравнение XMPP и Matrix
 
@@ -702,19 +704,18 @@ RTT в этом замере — 2 мс. Это разовая величина,
 
 #figure(image("img/im-messenger-memory.png", width: 100%), caption: [Память служб Openfire и Synapse и общий расход IM]) <fig-im-messenger-memory>
 
-#pagebreak(weak: true)
 #figure(
   table(
     columns: (1.2fr, 1fr, 1fr),
-    table.header([Критерий], [Openfire], [Synapse]),
-    [Память службы, МиБ], [340], [94],
+    table.header([*Критерий*], [*Openfire*], [*Synapse*]),
+    [Память службы, МиБ], table.cell(align: right)[340], table.cell(align: right)[94],
     [Строки серверной настройки], [70: XML, свойства и JVM], [52: homeserver.yaml],
     [Интерактивные клиенты], [2: Spark, Gajim], [1: Element Web],
     [Ручной повтор пароля после Meet], [1 вход по LDAP], [0 при действующей сессии Keycloak],
     [Сообщения Alice ↔ Bob], [2 из 2 доставлены], [2 из 2 доставлены],
     [Передача файла 57 байт], [0 из 2 направлений; отказ или недоступная отправка], [1 из 1; SHA-256 совпала],
   ),
-  caption: [Сравнение двух контуров на одном узле IM],
+  caption: [Сравнение Openfire и Synapse на узле IM],
 ) <tab-messengers>
 
 В подсчёт строк вошли сохранённые серверные листинги с пустыми строками
@@ -725,19 +726,17 @@ Synapse включала исправление окружения, а имею�
 
 = Заключение
 
-Для небольшой команды, которой нужны браузерный чат, обмен файлами и
-переход в конференцию под одной учётной записью, на этом стенде подходит
-Synapse с Element: файл дошёл без изменений, а вход из Meet прошёл без
-повторного пароля. Openfire обеспечивает текстовый обмен между двумя
-настольными клиентами, но выбранная связка Spark и Gajim не согласовала
-способ передачи файла и использует отдельный вход по паролю каталога.
+В Element Alice и Bob обменялись сообщениями, а скачанный файл на 57 байт
+совпал с исходным по SHA-256. Alice перешла из Meet в Element без повторного
+ввода пароля. В Openfire оба текстовых сообщения между Spark и Gajim дошли,
+но файл не удалось передать ни в одном направлении. Для входа в эти
+XMPP-клиенты по-прежнему нужен пароль OpenLDAP.
 
 Стенд рассчитан на один внутренний сегмент клиентов и локальный УЦ.
 RTC проверен в комнате с тремя браузерными профилями на одной ВМ:
 камера и микрофон имитировались, окно терминала передавалось с рабочего
-стола. Для клиентов, которым сеть блокирует UDP, в этой конфигурации нет
-TURN и нет доступного ICE/TCP. Проверка не оценивает работу через интернет
-или при отказе IM, GW либо RTC.
+стола. Клиентам нужен доступ к UDP 50000–60000: TURN не настроен,
+а TCP 7881 закрыт. Работу через интернет и при отказе узлов не проверяли.
 
 = Приложение. Конфигурация nginx
 
@@ -755,8 +754,8 @@ TURN и нет доступного ICE/TCP. Проверка не оценив�
 
 = Приложение. Команды установки и файлы настройки
 
-В листингах параметров пароль и закрытый ключ не приводятся. Сценарии
-читают секреты из закрытых файлов на соответствующем узле.
+В листингах пароль и закрытый ключ не приводятся. Например, на IM
+параметры контейнера Keycloak хранятся в `/etc/sa7/keycloak.env` с правами `0600`.
 
 #let config-listing(path, lang, caption) = figure(raw(read(path), lang: lang, block: true), caption: caption)
 #config-listing("tools/create-topology.py", "python", [Создание топологии в пустой СА7]) <lst-topology-config>
