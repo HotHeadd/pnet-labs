@@ -1,0 +1,7 @@
+clear
+sudo docker ps --filter name=sa7-keycloak --format '{{.Names}} {{.Image}} {{.Status}}'
+sudo jq -r '.realm|"realm: \(.realm), access token: \(.accessTokenLifespan)s"' /etc/sa7/keycloak-public.json
+sudo jq -r '.ldap|.name,.config.editMode[],.config.connectionUrl[]' /etc/sa7/keycloak-public.json
+sudo jq -r '.users[]|"\(.username) \(.email) federated=\(.federated)"' /etc/sa7/keycloak-public.json
+sudo jq -r '.clients[]|.clientId,.redirectUri' /etc/sa7/keycloak-public.json
+curl -sS https://sso.lab.local/realms/lab/.well-known/openid-configuration | jq -r .issuer

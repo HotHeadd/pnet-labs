@@ -1,0 +1,1 @@
+/tmp/sa7-configure-browser-policy.sh: OK

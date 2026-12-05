@@ -1,0 +1,5 @@
+Valid signed token: HTTP 200 (expected 200)
+No token: HTTP 401 (expected 401)
+Expired signed token: HTTP 401 (expected 401)
+WebSocket without token: HTTP 401 (expected 401)
+WebSocket with expired token: HTTP 401 (expected 401)

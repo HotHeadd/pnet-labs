@@ -1,0 +1,2 @@
+org.jivesoftware.smack.XMPPException$XMPPErrorException: XMPP error reply received from bob@xmpp.lab.local/gajim.[resource]: XMPPError: feature-not-implemented - cancel [The feature requested is not implemented by the recipient or server and therefore cannot be processed.]
+	at org.jivesoftware.smackx.filetransfer.FileTransferNegotiator.negotiateOutgoingTransfer(FileTransferNegotiator.java:321)

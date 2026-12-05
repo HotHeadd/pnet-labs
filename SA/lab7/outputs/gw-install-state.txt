@@ -1,0 +1,33 @@
+/tmp/sa7-check-installation.sh: OK
+sa7-gw
+status: done
+lo               UNKNOWN        127.0.0.1/8 
+ens3             UP             10.70.10.10/24 
+ens4             UP             10.70.20.10/24 
+ens5             UP             192.168.15.241/24 
+running
+    PID     ELAPSED COMMAND
+    784       00:31 unattended-upgr
+chrony  not-installed
+nftables 1.0.9-1ubuntu0.1 installed
+tcpdump 4.99.4-3ubuntu4.24.04.1 installed
+dpkg-query: no packages found matching nginx
+dpkg-query: no packages found matching libnginx-mod-stream
+dpkg-query: no packages found matching tshark
+/var/log/sa7-install-gw.log
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/o/opencore-amr/libopencore-amrnb0_0.1.6-1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/o/opus/libopus0_1.4-1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/libs/libsmi/libsmi2t64_0.4.8%2bdfsg2-16.1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/s/spandsp/libspandsp2t64_0.0.6%2bdfsg-2.1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/s/speexdsp/libspeexdsp1_1.2.1-1ubuntu3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/libs/libssh/libssh-4_0.10.6-2ubuntu0.6_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/libs/libssh/libssh-gcrypt-4_0.10.6-2ubuntu0.6_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/libwireshark-data_4.2.2-1.1build3_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/s/sbc/libsbc1_2.0-1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/s/snappy/libsnappy1v5_1.1.10-1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/libwsutil15t64_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/libwiretap14t64_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/libwireshark17t64_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/wireshark-common_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/tshark_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?

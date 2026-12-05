@@ -1,0 +1,6 @@
+/tmp/sa7-configure-keycloak.py: OK
+LDAP synchronization: {'added': 0, 'updated': 3, 'failed': 0}
+OIDC client: synapse redirect: https://matrix.lab.local/_synapse/client/oidc/callback password grant: disabled
+OIDC client: livekit-meet redirect: https://rtc.lab.local/livekit/jwt/oidc/callback password grant: disabled
+LDAP users: alice, bob, charlie
+Realm lab configured; secrets omitted

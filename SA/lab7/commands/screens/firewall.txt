@@ -1,0 +1,2 @@
+clear
+sudo nft -s list table inet sa7

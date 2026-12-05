@@ -1,0 +1,16 @@
+[Unit]
+Description=SA7 OIDC LiveKit JWT issuer
+After=network-online.target livekit.service
+Wants=network-online.target
+[Service]
+User=sa7-jwt
+Group=sa7-jwt
+WorkingDirectory=/opt/sa7-jwt
+Environment=REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+Environment=SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+ExecStart=/opt/sa7-jwt/venv/bin/gunicorn --workers 2 --bind 0.0.0.0:8080 --timeout 60 app:app
+Restart=on-failure
+RestartSec=5
+UMask=0027
+[Install]
+WantedBy=multi-user.target

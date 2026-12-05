@@ -1,0 +1,2 @@
+clear
+sudo ldapsearch -LLL -x -H ldaps://directory.sa7.test -D cn=admin,dc=lab,dc=local -y /root/sa7-private/ldap-admin.pw -b ou=people,dc=lab,dc=local '(objectClass=inetOrgPerson)' uid mail

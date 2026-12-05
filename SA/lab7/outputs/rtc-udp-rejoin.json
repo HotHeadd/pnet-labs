@@ -1,0 +1,1 @@
+{"state": "connected", "identity": "charlie", "peers": ["bob", "alice"], "protocol": "udp", "remoteAddress": "192.168.15.243", "remotePort": 50246, "dtlsState": "connected", "playing": 3}

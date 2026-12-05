@@ -1,0 +1,34 @@
+/tmp/sa7-check-installation.sh: OK
+sa7-rtc
+status: done
+lo               UNKNOWN        127.0.0.1/8 
+ens3             UP             10.70.10.30/24 
+ens4             UP             192.168.15.243/24 
+running
+    PID     ELAPSED COMMAND
+    822       00:26 unattended-upgr
+chrony  not-installed
+git 1:2.43.0-1ubuntu7.3 installed
+nftables 1.0.9-1ubuntu0.1 installed
+tcpdump 4.99.4-3ubuntu4.24.04.1 installed
+/var/log/sa7-install-rtc.log
+dpkg-query: no packages found matching nodejs
+dpkg-query: no packages found matching npm
+dpkg-query: no packages found matching build-essential
+dpkg-query: no packages found matching tshark
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-text-table/node-text-table_0.2.0-4_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/p/python-pip/python3-pip-whl_24.0%2bdfsg-1ubuntu1.3_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/s/setuptools/python3-setuptools-whl_68.1.2-2ubuntu1.2_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/p/python3.12/python3.12-venv_3.12.3-1ubuntu0.17_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/p/python3-defaults/python3-venv_3.12.3-0ubuntu2.1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/wireshark-common_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/tshark_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-cli-table/node-cli-table_0.3.11%2b%7ecs0.13.4-3_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-depd/node-depd_2.0.0-2_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-npmlog/node-npmlog_7.0.1%2b%7e4.1.4-1_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-tar/node-tar_6.1.13%2b%7ecs7.0.5-3_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-gyp/node-gyp_9.3.0-3_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-ini/node-ini_3.0.1-2_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/node-negotiator/node-negotiator_0.6.3%2b%7e0.6.1-1_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/n/npm/npm_9.2.0%7eds1-2_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.23 443]
+E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?

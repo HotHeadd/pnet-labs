@@ -1,0 +1,12 @@
+        X509v3 extensions:
+            X509v3 Subject Key Identifier: 
+                4F:A5:A4:47:FE:FA:06:0D:60:6F:39:45:F8:5F:CD:3F:91:89:D1:84
+            X509v3 Authority Key Identifier: 
+                4F:A5:A4:47:FE:FA:06:0D:60:6F:39:45:F8:5F:CD:3F:91:89:D1:84
+            X509v3 Basic Constraints: critical
+                CA:TRUE
+            X509v3 Basic Constraints: critical
+                CA:TRUE
+            X509v3 Key Usage: critical
+                Certificate Sign, CRL Sign
+    Signature Algorithm: sha256WithRSAEncryption

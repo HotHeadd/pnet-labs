@@ -1,0 +1,8 @@
+/tmp/sa7-configure-postgres.py: OK
+Synchronizing state of postgresql.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable postgresql
+localhost
+keycloak|keycloak|UTF8|C|C
+openfire|openfire|UTF8|C|C
+synapse|synapse|UTF8|C|C
+Database roles configured; password values omitted

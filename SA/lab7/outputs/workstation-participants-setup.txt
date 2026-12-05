@@ -1,0 +1,3 @@
+/tmp/sa7-start-participants.sh: OK
+Running as unit: sa7-browser-bob.service; invocation ID: 28c8fe29e31e42e08a0177bcdbe419b9
+Running as unit: sa7-browser-charlie.service; invocation ID: 609b18e41311407a99c77a8958768efd

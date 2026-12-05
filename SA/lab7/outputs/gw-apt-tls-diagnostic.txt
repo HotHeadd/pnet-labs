@@ -1,0 +1,30 @@
+sa7-gw
+               Local time: Fri 2026-12-04 02:25:39 MSK
+           Universal time: Thu 2026-12-03 23:25:39 UTC
+                 RTC time: Thu 2026-12-03 23:25:39
+                Time zone: Europe/Moscow (MSK, +0300)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+-rw-r--r-- 1 root root 183649 Nov 28 00:26 /etc/ssl/certs/ca-certificates.crt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0HTTP/1.1 200 OK
+Date: Thu, 03 Dec 2026 23:25:39 GMT
+Server: Apache/2.4.58 (Ubuntu)
+Content-Type: text/html;charset=UTF-8
+
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+subject=CN = archive.ubuntu.com
+issuer=C = US, O = Let's Encrypt, CN = YR2
+notBefore=Oct 13 05:21:33 2026 GMT
+notAfter=Jan 11 05:21:32 2027 GMT
+Arabic-Fixed15.psf.gz
+Arabic-Fixed16.psf.gz
+Arabic-VGA14.psf.gz
+Arabic-VGA16.psf.gz
+Arabic-VGA28x16.psf.gz
+Arabic-VGA32x16.psf.gz
+Arabic-VGA8.psf.gz
+Armenian-Fixed13.psf.gz

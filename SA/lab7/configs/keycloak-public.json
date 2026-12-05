@@ -1,0 +1,130 @@
+{
+  "realm": {
+    "realm": "lab",
+    "enabled": true,
+    "displayName": "SA7",
+    "sslRequired": "external",
+    "registrationAllowed": false,
+    "resetPasswordAllowed": false,
+    "loginWithEmailAllowed": false,
+    "duplicateEmailsAllowed": false,
+    "accessTokenLifespan": 300,
+    "ssoSessionIdleTimeout": 1800,
+    "ssoSessionMaxLifespan": 36000,
+    "eventsEnabled": true,
+    "eventsExpiration": 86400,
+    "adminEventsEnabled": true,
+    "adminEventsDetailsEnabled": false,
+    "bruteForceProtected": true
+  },
+  "ldap": {
+    "name": "sa7-ldap",
+    "config": {
+      "enabled": [
+        "true"
+      ],
+      "priority": [
+        "0"
+      ],
+      "vendor": [
+        "other"
+      ],
+      "editMode": [
+        "READ_ONLY"
+      ],
+      "importEnabled": [
+        "true"
+      ],
+      "syncRegistrations": [
+        "false"
+      ],
+      "usernameLDAPAttribute": [
+        "uid"
+      ],
+      "rdnLDAPAttribute": [
+        "uid"
+      ],
+      "uuidLDAPAttribute": [
+        "entryUUID"
+      ],
+      "userObjectClasses": [
+        "inetOrgPerson"
+      ],
+      "connectionUrl": [
+        "ldaps://directory.sa7.test:636"
+      ],
+      "usersDn": [
+        "ou=people,dc=lab,dc=local"
+      ],
+      "authType": [
+        "simple"
+      ],
+      "bindDn": [
+        "cn=reader,ou=services,dc=lab,dc=local"
+      ],
+      "searchScope": [
+        "2"
+      ],
+      "useTruststoreSpi": [
+        "always"
+      ],
+      "connectionPooling": [
+        "true"
+      ],
+      "pagination": [
+        "true"
+      ],
+      "batchSizeForSync": [
+        "100"
+      ],
+      "fullSyncPeriod": [
+        "-1"
+      ],
+      "changedSyncPeriod": [
+        "-1"
+      ],
+      "cachePolicy": [
+        "DEFAULT"
+      ],
+      "validatePasswordPolicy": [
+        "false"
+      ],
+      "trustEmail": [
+        "true"
+      ],
+      "connectionTimeout": [
+        "5000"
+      ],
+      "readTimeout": [
+        "10000"
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@lab.local",
+      "federated": true
+    },
+    {
+      "username": "bob",
+      "email": "bob@lab.local",
+      "federated": true
+    },
+    {
+      "username": "charlie",
+      "email": "charlie@lab.local",
+      "federated": true
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "synapse",
+      "redirectUri": "https://matrix.lab.local/_synapse/client/oidc/callback"
+    },
+    {
+      "clientId": "livekit-meet",
+      "redirectUri": "https://rtc.lab.local/livekit/jwt/oidc/callback"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"local": "bob", "screen": [{"from": "alice", "source": "screen_share", "subscribed": true}], "videos": [{"width": 1280, "height": 720, "playing": true}, {"width": 640, "height": 360, "playing": true}, {"width": 502, "height": 266, "playing": true}]}

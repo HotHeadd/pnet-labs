@@ -1,0 +1,16 @@
+/tmp/sa7-install-openfire.sh: OK
+/home/labadmin/sa7-cache/openfire_5.1.2_all.deb: OK
+Selecting previously unselected package openfire.
+(Reading database ... 110973 files and directories currently installed.)
+Preparing to unpack .../openfire_5.1.2_all.deb ...
+Unpacking openfire (5.1.2) ...
+Processing triggers for ufw (0.36.2-6) ...
+dpkg: dependency problems prevent configuration of openfire:
+ openfire depends on default-jre-headless (>= 17) | java-runtime (>= 17); however:
+  Package default-jre-headless is not installed.
+  Package java-runtime is not installed.
+
+dpkg: error processing package openfire (--install):
+ dependency problems - leaving unconfigured
+Errors were encountered while processing:
+ openfire

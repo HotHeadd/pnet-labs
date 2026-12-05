@@ -1,0 +1,4 @@
+State  Recv-Q Send-Q      Local Address:Port Peer Address:PortProcess
+LISTEN 0      4096   [::ffff:127.0.0.1]:8080            *:*          
+600 root:root /etc/sa7/keycloak.env
+network=host memory=2147483648

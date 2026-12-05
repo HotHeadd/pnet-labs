@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<jive>
+  <setup>true</setup>
+  <network>
+    <interface>10.70.20.20</interface>
+  </network>
+  <adminConsole>
+    <interface>127.0.0.1</interface>
+    <port>9090</port>
+    <securePort>-1</securePort>
+  </adminConsole>
+  <connectionProvider>
+    <className>org.jivesoftware.database.DefaultConnectionProvider</className>
+  </connectionProvider>
+  <database>
+    <defaultProvider>
+      <driver>org.postgresql.Driver</driver>
+      <serverURL>jdbc:postgresql://127.0.0.1:5432/openfire</serverURL>
+      <username encrypted="true" iv="p84XabpYScX4NshfrzBaWg==">e3730b7b825da934340fda1723d4da48c4f2e31370c10bc8ac610800e5c837a6</username>
+      <password encrypted="true" iv="W1fCchi5RKDI3/Bvjbo8Xw==">[server-only secret]</password>
+      <minConnections>2</minConnections>
+      <maxConnections>10</maxConnections>
+      <connectionTimeout>1.0</connectionTimeout>
+    </defaultProvider>
+  </database>
+  <fqdn>im.sa7.test</fqdn>
+  <clustering>
+    <nodeid>464b6ec9-6a9e-4ae5-8b93-a18883669e68</nodeid>
+  </clustering>
+</jive>

@@ -1,0 +1,32 @@
+/tmp/sa7-configure-directory.py: OK
+# extended LDIF
+#
+# LDAPv3
+# base <ou=people,dc=lab,dc=local> with scope subtree
+# filter: (objectClass=inetOrgPerson)
+# requesting: uid mail 
+#
+
+# alice, people, lab.local
+dn: uid=alice,ou=people,dc=lab,dc=local
+uid: alice
+mail: alice@lab.local
+
+# bob, people, lab.local
+dn: uid=bob,ou=people,dc=lab,dc=local
+uid: bob
+mail: bob@lab.local
+
+# charlie, people, lab.local
+dn: uid=charlie,ou=people,dc=lab,dc=local
+uid: charlie
+mail: charlie@lab.local
+
+# search result
+search: 2
+result: 0 Success
+
+# numResponses: 4
+# numEntries: 3
+
+LDAPS catalog configured and verified; password values omitted

@@ -1,0 +1,16 @@
+/tmp/sa7-configure-gajim.py: OK
+creating /home/labadmin/.local/share/gajim directory
+creating /home/labadmin/.local/share/gajim/cert_store.sa7-bob directory
+creating /home/labadmin/.local/share/gajim/debug.sa7-bob directory
+creating /home/labadmin/.local/share/gajim/plugins_data.sa7-bob directory
+creating /home/labadmin/.config/gajim/pluginsconfig.sa7-bob directory
+creating /home/labadmin/.cache/gajim/plugins_download directory
+creating /home/labadmin/.cache/gajim/plugins_images directory
+creating /home/labadmin/.local/share/gajim/plugins directory
+creating /home/labadmin/.cache/gajim/avatars directory
+creating /home/labadmin/.cache/gajim/avatar_icons directory
+creating /home/labadmin/.cache/gajim/bob directory
+creating /home/labadmin/.config/gajim/theme directory
+Gajim profile: Bob, xmpp-tcp.lab.local:443, DIRECT TLS; password omitted
+
+Running as unit: sa7-gajim.service; invocation ID: c6e687aa74e4472bb4750ba99ea44096

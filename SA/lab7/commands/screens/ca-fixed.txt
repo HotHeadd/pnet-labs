@@ -1,0 +1,3 @@
+clear
+openssl x509 -in /usr/local/share/ca-certificates/sa7-ca.crt -noout -text | grep -A 3 'Basic Constraints'
+sudo /usr/lib/apt/apt-helper -o Acquire::Retries=0 download-file https://archive.ubuntu.com/ubuntu/dists/noble/InRelease /tmp/sa7-ca-after.InRelease

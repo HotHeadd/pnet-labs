@@ -1,0 +1,14 @@
+active
+Dec 04 12:24:02 sa7-im python[33246]:     class X509Extension:
+Dec 04 12:24:02 sa7-im python[33246]:   File "/usr/lib/python3/dist-packages/OpenSSL/crypto.py", line 846, in X509Extension
+Dec 04 12:24:02 sa7-im python[33246]:     _lib.GEN_EMAIL: "email",
+Dec 04 12:24:02 sa7-im python[33246]:     ^^^^^^^^^^^^^^
+Dec 04 12:24:02 sa7-im python[33246]: AttributeError: module 'lib' has no attribute 'GEN_EMAIL'
+Dec 04 12:24:02 sa7-im systemd[1]: synapse.service: Main process exited, code=exited, status=1/FAILURE
+Dec 04 12:24:02 sa7-im systemd[1]: synapse.service: Failed with result 'exit-code'.
+Dec 04 12:24:06 sa7-im systemd[1]: Stopped synapse.service - SA7 Synapse.
+Dec 04 12:24:23 sa7-im systemd[1]: Started synapse.service - SA7 Synapse.
+Dec 04 12:24:26 sa7-im python[33337]: /opt/synapse/venv/lib/python3.12/site-packages/synapse/handlers/oidc.py:38: AuthlibDeprecationWarning: authlib.jose module is deprecated, please use joserfc instead.
+Dec 04 12:24:26 sa7-im python[33337]: It will be compatible before version 2.0.0.
+Dec 04 12:24:26 sa7-im python[33337]:   from authlib.jose import JsonWebToken, JWTClaims
+{"flows":[{"type":"m.login.sso","identity_providers":[{"id":"oidc-keycloak","name":"SA7 Keycloak"}]},{"type":"m.login.token"},{"type":"m.login.application_service"}]}
