@@ -16,6 +16,34 @@
 
 #let terminal-shot(path, caption) = figure(image(path, width: 82%), caption: caption)
 
+#set raw(theme: none)
+#show raw.where(block: true): set text(size: 10pt)
+#show raw.where(block: true): set par(leading: 0.45em)
+#show figure.where(kind: raw): set figure.caption(position: top)
+#show figure.where(kind: raw): set block(above: 1em, below: 1em)
+
+#let config-listing(path, lang, caption) = figure(
+  {
+    show raw.line: line => {
+      // Wrap only in the PDF, preferring spaces when a line is too wide.
+      if line.text.clusters().len() <= 73 {
+        line.body
+      } else {
+        line.text.matches(regex(".{1,72}(?: |$)|.{1,73}"))
+          .map(part => text(part.text)).join(linebreak() + h(1em))
+      }
+    }
+    raw(read(path), lang: lang, block: true)
+  },
+  kind: raw,
+  caption: [#caption \ #raw(path)],
+)
+
+#let shell-listing(command, caption) = figure(
+  raw(command, lang: "bash", block: true),
+  caption: caption,
+)
+
 = Цель работы
 
 Развернуть стенд варианта 1 с Openfire 5.1.2, Synapse 1.165.0 и LiveKit 1.13.11.
@@ -32,6 +60,11 @@ data-канал, единый вход, TLS и отказы доступа. Со
 
 = Ход работы
 
+Сценарии, запускаемые на ВМ из `/tmp/sa7-*`, находятся в `SA/lab7/commands/`.
+Перед запуском `tools/run.py --file` передаёт файл на нужную ВМ и
+проверяет его SHA-256. В листингах ниже команды с путём `/tmp/sa7-*`
+показаны для запуска уже переданного файла на указанной ВМ.
+
 == Схема и параметры стенда
 
 Для четырёх ВМ создали три сегмента (листинг @lst-topology-config).
@@ -45,6 +78,8 @@ DMZ между GW и RTC `10.70.10.0/24` и сеть между GW и IM `10.70.
 #figure(image("img/topology.svg", width: 100%), caption: [Сегменты и назначение узлов СА7]) <fig-topology>
 
 Узлам выделено: GW 2 ГиБ, IM 6 ГиБ, RTC 4 ГиБ, WORKSTATION 3 ГиБ.
+
+#config-listing("tools/create-topology.py", "python", [Создание узлов и сетей СА7]) <lst-topology-config>
 
 == Подготовка виртуальных машин
 
@@ -95,6 +130,8 @@ hostname; cloud-init status; ip -br -4 addr; systemctl is-active ssh
 
 #figure(image("img/ca-fixed.png", width: 100%), caption: [Один basicConstraints и успешная загрузка через APT]) <fig-ca-after>
 
+#config-listing("tools/repair-ca.py", "python", [Диагностика, перевыпуск и проверка сертификата УЦ]) <lst-ca-repair>
+
 == Каталог пользователей
 
 Для XMPP и Keycloak настроили общий OpenLDAP на IM по сценарию
@@ -106,12 +143,16 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 
 #figure(image("img/im-ldap-settings.png", width: 100%), caption: [Параметры TLS OpenLDAP и слушающие адреса]) <fig-ldap-settings>
 
+#shell-listing("sudo python3 /tmp/sa7-configure-directory.py", [Настройка каталога на IM]) <lst-directory-config>
+
 === Поиск пользователей по LDAPS
 
 Чтение каталога проверили по LDAPS, чтобы передавать учётные данные
-только после проверки сертификата. Заключительная команда листинга
-@lst-directory-config должна была найти три записи из `ou=people`;
-в ответе получили три пары uid/mail и `result: 0 Success` (@fig-ldap-users).
+только после проверки сертификата. `ldapsearch` должен был найти
+три записи из `ou=people`; в ответе получили три пары uid/mail
+и `result: 0 Success` (@fig-ldap-users).
+
+#config-listing("commands/screens/ldap-users.txt", "bash", [Поиск пользователей по LDAPS на IM]) <lst-ldap-search>
 
 #terminal-shot("img/im-ldap-users.png", [Три пользователя каталога, полученные по LDAPS]) <fig-ldap-users>
 
@@ -133,6 +174,8 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 
 #terminal-shot("img/im-postgres.png", [Базы приложений и доступ PostgreSQL только через localhost]) <fig-postgres>
 
+#shell-listing("sudo python3 /tmp/sa7-configure-postgres.py", [Создание ролей и баз PostgreSQL на IM]) <lst-postgres-config>
+
 == Ограничение сетевого доступа
 
 Клиентам нужен доступ к GW и медиапортам RTC. Поэтому на трёх серверах
@@ -141,13 +184,16 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 и UDP 50000–60000 на RTC. Прикладные порты IM и RTC доступны только со
 шлюза; TCP 7881 закрыт для клиентской сети.
 
-Файлы правил приведены в листингах @lst-gw-firewall, @lst-im-firewall
-и @lst-rtc-firewall. Загруженные правила на всех трёх ВМ подтвердили
+Правила задали сценарием @lst-firewall-setup. Итоговые файлы приведены
+в @lst-gw-firewall, @lst-im-firewall и @lst-rtc-firewall.
+Загруженные правила на всех трёх ВМ подтвердили
 заданную политику (@fig-gw-fw, @fig-im-fw, @fig-rtc-fw).
 
 #terminal-shot("img/gw-firewall.png", [Правила доступа на GW]) <fig-gw-fw>
 #terminal-shot("img/im-firewall.png", [Доступ к приложениям IM только со шлюза]) <fig-im-fw>
 #terminal-shot("img/rtc-firewall-final.png", [Итоговые правила RTC: UDP для медиатрафика, TCP к приложениям только от GW]) <fig-rtc-fw>
+
+#shell-listing("sudo python3 /tmp/sa7-configure-firewall.py", [Настройка nftables: команда выполняется на GW, IM и RTC]) <lst-firewall-setup>
 
 === Проверка внешних портов
 
@@ -157,6 +203,8 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 От HTTP ожидался редирект 308, от Matrix по HTTPS — ответ 200 с проверкой
 сертификата. Nmap и `curl` подтвердили эти результаты
 (листинг @lst-external-ports-result).
+
+#config-listing("commands/check-external-ports.sh", "bash", [Проверка TCP-портов и HTTP-редиректа с рабочей станции]) <lst-external-ports>
 
 #figure(
   raw(read("outputs/workstation-external-ports.txt").split("\n")
@@ -170,20 +218,20 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 Для Openfire 5.1.2 выбрали LDAP для входа пользователей и PostgreSQL
 для хранения состояния XMPP. Клиентский трафик должен идти по TLS:
 шлюз соединяется с `xmpp.lab.local` на внутреннем TCP 5223, а панель
-управления остаётся на loopback:9090. Настройки внесли в XML
-и свойства Openfire (@lst-openfire-config, @lst-openfire-properties);
-параметры Java вынесены в @lst-openfire-jvm. На IM подтвердились домен,
+управления остаётся на loopback:9090. Настройки внесли сценарием
+@lst-openfire-setup. На IM подтвердились домен,
 LDAP-провайдер, обязательный TLS и слушающие порты (@fig-openfire-settings).
 
 #figure(image("img/im-openfire-settings.png", width: 100%), caption: [LDAP-провайдер, домен и обязательный TLS в Openfire]) <fig-openfire-settings>
-#figure(raw(read("configs/openfire-jvm.conf"), lang: "bash", block: true), caption: [Параметры Java для Openfire]) <lst-openfire-jvm>
+#shell-listing("sudo python3 /tmp/sa7-configure-openfire.py", [Настройка Openfire, LDAP и PostgreSQL на IM]) <lst-openfire-setup>
 
 == Федерация пользователей в Keycloak
 
 В Keycloak 26.8.2 подключили OpenLDAP в режиме `READ_ONLY`, чтобы
 каталог оставался источником учётных записей. Для Synapse и Meet
-завели два confidential-клиента с разными адресами возврата
-(@lst-keycloak-runtime, @lst-keycloak-config). В `realm lab` ожидались
+завели два confidential-клиента с разными адресами возврата.
+Контейнер и realm настроили командами из листинга @lst-keycloak-setup.
+В `realm lab` ожидались
 три пользователя из `ou=people,dc=lab,dc=local` и оба клиента с выключенным
 password grant. Проверка подтвердила параметры и синхронизацию Alice,
 Bob и Charlie (@fig-keycloak). Access token действует 300 секунд.
@@ -191,12 +239,18 @@ Bob и Charlie (@fig-keycloak). Access token действует 300 секунд
 
 #figure(image("img/im-keycloak.png", width: 100%), caption: [Realm lab, LDAP READ_ONLY, пользователи и OIDC-клиенты]) <fig-keycloak>
 
+#shell-listing(
+  "sudo python3 /tmp/sa7-configure-keycloak-runtime.py\n"
+  + "sudo python3 /tmp/sa7-configure-keycloak.py",
+  [Запуск Keycloak и настройка realm на IM],
+) <lst-keycloak-setup>
+
 == Synapse и Element Web
 
 Synapse 1.165.0 привязали к `127.0.0.1:8008`, чтобы клиент не мог обойти
 nginx. Element Web 1.12.36 открывает `matrix.lab.local` и использует
-сессию Keycloak вместо локального пароля. Настройки Synapse и маршруты
-публикации приведены в @lst-synapse-config и @lst-im-http.
+сессию Keycloak вместо локального пароля. Команды настройки IM
+приведены в листинге @lst-synapse-setup.
 После запуска ожидались `active`, сокет на loopback и провайдер SA7 Keycloak
 в API входа. На IM получили все три результата (@fig-synapse).
 Журнал IM зафиксировал запуск `synapse.service` (листинг @lst-synapse-start).
@@ -211,6 +265,12 @@ OIDC и back-channel logout настроены по #link("https://element-hq.gi
 
 #figure(image("img/im-synapse.png", width: 100%), caption: [Версия Synapse, loopback HTTP и доступные способы входа]) <fig-synapse>
 
+#shell-listing(
+  "sudo python3 /tmp/sa7-configure-im-web.py\n"
+  + "sudo python3 /tmp/sa7-configure-synapse.py",
+  [Настройка прокси, Element Web и Synapse на IM],
+) <lst-synapse-setup>
+
 === Проверка адреса возврата OIDC
 
 Чтобы удостовериться, что Keycloak возвращает пользователя только
@@ -224,30 +284,40 @@ Keycloak вернул 200 и 400 соответственно, во втором
 
 #figure(image("img/workstation-identity-boundaries.png", width: 100%), caption: [Отказ локального входа Synapse и проверка OIDC callback]) <fig-identity-checks>
 
+#config-listing("commands/check-identity-boundaries.sh", "bash", [Проверка входа в Synapse и адреса возврата Keycloak]) <lst-identity-checks>
+
 == Общий внешний TLS-порт
 
 HTTPS и нативный XMPP опубликовали через один внешний порт TCP 443.
 По SNI и ALPN nginx должен направлять HTTPS на 8443, а XMPP на 8444
-и далее в Openfire с проверкой сертификата IM. Настройки stream,
-HTTP и общие директивы приведены в @lst-nginx-mux, @lst-gw-http
-и @lst-gw-common. Шлюз загрузил маршруты (@fig-nginx-mux);
+и далее в Openfire с проверкой сертификата IM. Настройки шлюза
+загрузили командой из листинга @lst-gateway-setup. Шлюз применил маршруты (@fig-nginx-mux);
 через TCP 443 заработали HTTPS и чат Spark/Gajim
 (@lst-external-ports-result, @fig-gajim-chat).
 
 #figure(image("img/gw-nginx-mux.png", width: 100%), caption: [Маршрутизация TLS по SNI и ALPN на GW]) <fig-nginx-mux>
 
+#shell-listing("sudo python3 /tmp/sa7-configure-gateway.py", [Настройка nginx на GW]) <lst-gateway-setup>
+
 == Видеосвязь LiveKit
 
 LiveKit Server 1.13.11 настроили на `192.168.15.243` (`ens4`), чтобы
 клиент передавал UDP напрямую. С параметром `auto_create=false`
-комнату создаёт авторизованный сервис выдачи JWT. Настройки SFU
-и файлы служб приведены в @lst-livekit-config, @lst-jwt-service
-и @lst-meet-service. После запуска ожидались три активные службы,
+комнату создаёт авторизованный сервис выдачи JWT. Код сервиса
+`jwt-app.py` передали на RTC в `/tmp/sa7-jwt-app.py`; затем
+на RTC выполнили команды из листинга @lst-livekit-setup.
+После запуска ожидались три активные службы,
 UDP 50000–60000 и предел шесть участников. На RTC все три службы
 запустились с этими параметрами (@fig-livekit-settings).
 
 #figure(image("img/rtc-livekit-settings.png", width: 100%), caption: [Параметры SFU и службы LiveKit, JWT и Meet]) <fig-livekit-settings>
-#figure(raw(read("configs/sa7-jwt.service"), lang: "ini", block: true), caption: [Запуск сервиса OIDC и выдачи JWT]) <lst-jwt-service>
+
+#shell-listing(
+  "sudo python3 /tmp/sa7-configure-livekit.py\n"
+  + "sudo python3 /tmp/sa7-configure-jwt.py\n"
+  + "sudo python3 /tmp/sa7-configure-meet.py",
+  [Настройка SFU, сервиса выдачи JWT и Meet на RTC],
+) <lst-livekit-setup>
 
 === Вход и три участника
 
@@ -278,9 +348,27 @@ UDP 50000–60000 и предел шесть участников. На RTC вс
 и нажали `Join Room`. По статистике WebRTC проверили выбранный
 ICE-кандидат: ожидались UDP и три воспроизводимых видеопотока.
 Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246`;
-все три потока воспроизводились (@fig-rtc-udp-rejoin).
+все три потока воспроизводились (@fig-rtc-udp-rejoin,
+листинг @lst-rtc-udp-rejoin). Для повторения проверки выбранного
+маршрута в DevTools можно выполнить запрос из @lst-rtc-udp-query.
+
+#figure(
+  ```js
+  const pc = window.__lk_room.engine.pcManager.publisher._pc;
+  const stats = await pc.getStats();
+  const transport = [...stats.values()].find(x => x.type === 'transport');
+  const pair = stats.get(transport.selectedCandidatePairId);
+  const remote = stats.get(pair.remoteCandidateId);
+  console.log(remote.protocol, remote.address, remote.port,
+    transport.dtlsState);
+  ```,
+  kind: raw,
+  caption: [Запрос для повторной проверки ICE-маршрута],
+) <lst-rtc-udp-query>
 
 #figure(image("img/workstation-rtc-udp-rejoin.png", width: 100%), caption: [Новый вход Charlie в комнату при закрытом TCP 7881]) <fig-rtc-udp-rejoin>
+
+#config-listing("outputs/rtc-udp-rejoin.json", "json", [Сохранённая статистика нового подключения Charlie]) <lst-rtc-udp-rejoin>
 
 === Обмен данными
 
@@ -334,6 +422,8 @@ Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246
 
 #terminal-shot("img/rtc-token-validation.png", [Коды ответа LiveKit для действующего, отсутствующего и просроченного JWT]) <fig-rtc-token-validation>
 
+#config-listing("commands/check-livekit-token.py", "python", [Проверка токенов без вывода ключа и JWT]) <lst-rtc-token-validation>
+
 === Вход через livekit-cli
 
 Сигнализацию через GW проверили отдельно от браузера с помощью
@@ -344,6 +434,8 @@ Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246
 Участник вошёл через GW:443, код выхода — 0 (@fig-rtc-cli).
 
 #terminal-shot("img/rtc-cli-check.png", [Вход тестового участника через livekit-cli 2.20.2]) <fig-rtc-cli>
+
+#config-listing("commands/check-livekit-cli.py", "python", [Создание тестовой комнаты и проверка входа CLI]) <lst-rtc-cli>
 
 == Нативные клиенты XMPP
 
@@ -389,6 +481,8 @@ Alice вошла в Spark 3.0.2, Bob — в Gajim 1.9.5. Оба клиента �
 
 #figure(image("img/workstation-gajim-file-unavailable.png", width: 100%), caption: [Недоступные способы передачи файла из Gajim в Spark]) <fig-gajim-file-unavailable>
 
+#shell-listing("sudo python3 /tmp/sa7-configure-gajim.py", [Настройка профиля Gajim на WORKSTATION]) <lst-gajim-config>
+
 == Чат и вложение в Element
 
 Для проверки личного чата Alice и Bob использовали разные профили
@@ -433,6 +527,8 @@ Chrome показал завершённую загрузку (@fig-matrix-file)
 Съёмка сравнивает два участка действующей схемы. Для эксперимента внешний
 порт без TLS не открывался.
 
+#config-listing("commands/check-transport.sh", "bash", [Захват внутреннего HTTP и внешнего TLS]) <lst-transport-command>
+
 #let trace(file) = {
   let rows = read(file).split("\n").filter(line => not line.starts-with("Running as") and not line.starts-with("/tmp/"))
   raw(rows.join("\n").replace(", Application Data, Application Data", ",\n   Application Data, Application Data"), lang: "text", block: true)
@@ -458,6 +554,8 @@ HTTP 200 с одинаковым JSON; URI должен был остаться 
 зато в захвате есть `Client Hello`, `Server Hello` и `Application Data`.
 Подтверждена конфиденциальность пути и ответа на входном участке
 контрольного маршрута. После опыта порт 18443 больше не слушал.
+
+#config-listing("commands/check-same-route-tls.sh", "bash", [Два последовательных захвата на одном маршруте]) <lst-same-route-command>
 
 #figure(trace("outputs/gw-same-route-tls.txt"), caption: [Десять кадров HTTP и десять кадров TLS 1.3 на том же маршруте]) <lst-same-route-result>
 #terminal-shot("img/gw-same-route-tls.png", [GW: видимость URI до и после TLS и совпадение SHA-256 тел ответа]) <fig-same-route>
@@ -500,6 +598,80 @@ RTT в этом замере — 2 мс (@lst-media-stats). Это разова�
   read("outputs/workstation-rtc-transport.json").replace(", ", ",\n"),
   lang: "json", block: true,
 ), caption: [Фактические параметры DTLS, SRTP и выбранного UDP-кандидата]) <lst-media-stats>
+
+#pagebreak(weak: true)
+= Конфигурации
+
+Пароли, токены и закрытые ключи заменены в листингах пометками.
+Например, файл `/etc/sa7/keycloak.env` на IM доступен только владельцу
+с правами `0600`; в отчёте приведена его версия без секретов.
+
+== nginx на GW и IM
+
+На GW конфигурация `stream` разделяет HTTPS и XMPP по SNI и ALPN.
+`Host` сохраняет имя виртуального хоста, `X-Forwarded-Proto` передаёт
+схему HTTPS, а `X-Request-ID` связывает записи прокси и приложений.
+`Upgrade` и `Connection` пропускают переключение на WebSocket;
+`proxy_read_timeout 3600s` задаёт предел простоя между чтениями от
+сервера. На IM входящие запросы разнесены по виртуальным хостам
+на общем порту 8088.
+
+#config-listing("configs/gw-nginx-stream.conf", "nginx", [Разделение HTTPS и XMPP с проверкой TLS до Openfire]) <lst-nginx-mux>
+#config-listing("configs/gw-nginx-common.conf", "nginx", [Общие директивы nginx на GW]) <lst-gw-common>
+#config-listing("configs/gw-nginx-http.conf", "nginx", [Внешние виртуальные хосты и маршруты nginx на GW]) <lst-gw-http>
+#config-listing("configs/im-nginx.conf", "nginx", [Виртуальные хосты и внутренние маршруты nginx на IM]) <lst-im-http>
+
+== Openfire, Synapse и Element
+
+Домен XMPP задаётся в свойствах Openfire, соединение с базой и
+провайдером LDAP — в XML. Synapse слушает `127.0.0.1:8008`; в
+`homeserver.yaml` выбран OIDC-провайдер Keycloak и отключён вход по
+локальному паролю. Element использует `https://matrix.lab.local`.
+Параметры журналирования Synapse и файл Element взяты из сценариев,
+которые запускаются командами из листинга @lst-synapse-setup.
+
+#config-listing("configs/openfire.xml", "xml", [Файл параметров Openfire с заменителями секретов]) <lst-openfire-config>
+#config-listing("configs/openfire-properties.txt", "text", [Параметры Openfire из базы приложения]) <lst-openfire-properties>
+#config-listing("configs/openfire-jvm.conf", "bash", [Параметры Java для Openfire]) <lst-openfire-jvm>
+#config-listing("configs/synapse-homeserver.yaml", "yaml", [Конфигурация Synapse, PostgreSQL и Keycloak]) <lst-synapse-config>
+#config-listing("configs/synapse.service", "ini", [Запуск Synapse через systemd]) <lst-synapse-service>
+#config-listing("configs/synapse-log.yaml", "yaml", [Настройка журналирования Synapse]) <lst-synapse-log>
+#config-listing("configs/element-config.json", "json", [Настройка Element Web]) <lst-element-config>
+
+== Keycloak
+
+Переменные контейнера связывают Keycloak с PostgreSQL на IM и задают
+адрес `https://sso.lab.local`. Параметры `realm lab` включают LDAP в
+режиме `READ_ONLY` и два клиента OIDC с отдельными адресами возврата.
+JSON содержит открытые параметры из конфигурации стенда. Команды
+запуска сценариев приведены в журнале (@lst-keycloak-setup).
+
+#config-listing("configs/keycloak.env", "bash", [Публичные параметры контейнера Keycloak]) <lst-keycloak-runtime>
+#config-listing("configs/keycloak-public.json", "json", [Параметры realm, LDAP и двух OIDC-клиентов]) <lst-keycloak-config>
+
+== LiveKit, Meet и сервис выдачи JWT
+
+LiveKit принимает медиа на UDP 50000–60000 и создаёт комнаты только
+по запросу авторизованного сервиса. Сервис берёт имя участника из OIDC
+и выдаёт JWT на 120 секунд для одной комнаты. Файлы `.service`
+определяют, от каких системных пользователей запускаются компоненты.
+Файл `livekit.service` приведён по сценарию @lst-livekit-setup.
+
+#config-listing("configs/livekit-public.yaml", "yaml", [Параметры LiveKit Server]) <lst-livekit-config>
+#config-listing("configs/livekit.service", "ini", [Запуск LiveKit Server через systemd]) <lst-livekit-service>
+#config-listing("configs/sa7-meet.service", "ini", [Служба веб-клиента Meet]) <lst-meet-service>
+#config-listing("configs/sa7-jwt.service", "ini", [Запуск сервиса OIDC и выдачи JWT]) <lst-jwt-service>
+#config-listing("commands/jwt-app.py", "python", [Код сервиса авторизации и выдачи JWT]) <lst-jwt-app>
+
+== Правила доступа
+
+На GW открыты TCP 80 и 443, на RTC — UDP 50000–60000. Входящий SSH
+разрешён только с `192.168.15.128`. Файл каждого узла загружает свою
+таблицу `inet sa7`; остальные таблицы, включая Docker, сохраняются.
+
+#config-listing("configs/gw-nftables.conf", "text", [Итоговые правила nftables GW]) <lst-gw-firewall>
+#config-listing("configs/im-nftables.conf", "text", [Итоговые правила nftables IM]) <lst-im-firewall>
+#config-listing("configs/rtc-nftables.conf", "text", [Итоговые правила nftables RTC]) <lst-rtc-firewall>
 
 #pagebreak(weak: true)
 = Результаты проверок
@@ -602,68 +774,3 @@ RTC проверен в комнате с тремя браузерными пр
 камера и микрофон имитировались, окно терминала передавалось с рабочего
 стола. Клиентам нужен доступ к UDP 50000–60000: TURN не настроен,
 а TCP 7881 закрыт. Работу через интернет и при отказе узлов не проверяли.
-
-#pagebreak(weak: true)
-= Приложение. Конфигурация nginx
-
-В HTTP-блоках `Host` сохраняет имя виртуального хоста, `X-Forwarded-Proto`
-передаёт схему HTTPS, `X-Request-ID` связывает записи прокси и приложений.
-`Upgrade` и `Connection` пропускают переключение на WebSocket;
-`proxy_read_timeout 3600s` задаёт предел простоя между чтениями от backend.
-На IM nginx разделяет виртуальные хосты, которые GW передаёт на общий
-внутренний порт 8088. Stream-конфигурация приведена в @lst-nginx-mux.
-
-#set raw(theme: none)
-#show raw.where(block: true): set text(size: 10pt)
-#show raw.where(block: true): set par(leading: 0.45em)
-#show figure.where(kind: raw): set figure.caption(position: top)
-#show figure.where(kind: raw): set block(above: 1em, below: 1em)
-
-#let config-listing(path, lang, caption) = figure(
-  {
-    show raw.line: line => {
-      // Wrap only in the PDF, preferring spaces when a line is too wide.
-      if line.text.clusters().len() <= 73 {
-        line.body
-      } else {
-        line.text.matches(regex(".{1,72}(?: |$)|.{1,73}"))
-          .map(part => text(part.text)).join(linebreak() + h(1em))
-      }
-    }
-    raw(read(path), lang: lang, block: true)
-  },
-  kind: raw,
-  caption: [#caption \ #raw(path)],
-)
-
-#config-listing("configs/gw-nginx-stream.conf", "nginx", [Разделение HTTPS и XMPP с проверкой TLS backend]) <lst-nginx-mux>
-#config-listing("configs/gw-nginx-common.conf", "nginx", [Общие директивы nginx на GW]) <lst-gw-common>
-#config-listing("configs/gw-nginx-http.conf", "nginx", [Внешние виртуальные хосты и маршруты nginx на GW]) <lst-gw-http>
-#config-listing("configs/im-nginx.conf", "nginx", [Виртуальные хосты и внутренние маршруты nginx на IM]) <lst-im-http>
-
-= Приложение. Сценарии и файлы настройки
-
-В листингах пароль и закрытый ключ не приводятся. Например, на IM
-параметры контейнера Keycloak хранятся в `/etc/sa7/keycloak.env` с правами `0600`.
-
-#config-listing("tools/create-topology.py", "python", [Создание топологии в пустой СА7]) <lst-topology-config>
-#config-listing("tools/repair-ca.py", "python", [Диагностика, перевыпуск и проверка сертификата УЦ]) <lst-ca-repair>
-#config-listing("commands/configure-directory.py", "python", [Настройка OpenLDAP и проверочный запрос каталога]) <lst-directory-config>
-#config-listing("commands/configure-postgres.py", "python", [Отдельные роли и базы PostgreSQL]) <lst-postgres-config>
-#config-listing("configs/gw-nftables.conf", "text", [Итоговые правила nftables GW]) <lst-gw-firewall>
-#config-listing("configs/im-nftables.conf", "text", [Итоговые правила nftables IM]) <lst-im-firewall>
-#config-listing("configs/rtc-nftables.conf", "text", [Итоговые правила nftables RTC]) <lst-rtc-firewall>
-#config-listing("configs/openfire.xml", "xml", [Файл параметров Openfire с заменителями секретов]) <lst-openfire-config>
-#config-listing("configs/openfire-properties.txt", "text", [Параметры Openfire из базы приложения]) <lst-openfire-properties>
-#config-listing("configs/keycloak.env", "bash", [Публичные параметры контейнера Keycloak]) <lst-keycloak-runtime>
-#config-listing("configs/keycloak-public.json", "json", [Параметры realm, LDAP и двух OIDC-клиентов]) <lst-keycloak-config>
-#config-listing("configs/synapse-homeserver.yaml", "yaml", [Конфигурация Synapse, PostgreSQL и Keycloak]) <lst-synapse-config>
-#config-listing("configs/livekit-public.yaml", "yaml", [Параметры LiveKit Server]) <lst-livekit-config>
-#config-listing("configs/sa7-meet.service", "ini", [Служба веб-клиента Meet]) <lst-meet-service>
-#config-listing("commands/configure-gajim.py", "python", [Профиль Gajim для соединения с GW:443]) <lst-gajim-config>
-#config-listing("commands/check-external-ports.sh", "bash", [Проверка выбранных TCP-портов и редиректа с рабочей станции]) <lst-external-ports>
-#config-listing("commands/check-identity-boundaries.sh", "bash", [Проверка типа входа Synapse и точного адреса возврата Keycloak]) <lst-identity-checks>
-#config-listing("commands/check-livekit-token.py", "python", [Проверка токенов без вывода ключа и JWT]) <lst-rtc-token-validation>
-#config-listing("commands/check-livekit-cli.py", "python", [Создание тестовой комнаты и проверка входа CLI]) <lst-rtc-cli>
-#config-listing("commands/check-transport.sh", "bash", [Съёмка отдельных потоков внутреннего HTTP и внешнего TLS]) <lst-transport-command>
-#config-listing("commands/check-same-route-tls.sh", "bash", [Полный сценарий двух последовательных захватов на одном маршруте]) <lst-same-route-command>

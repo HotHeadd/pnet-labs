@@ -1,0 +1,23 @@
+disable_existing_loggers: false
+formatters:
+  precise:
+    format: '%(asctime)s %(name)s %(levelname)s %(message)s'
+handlers:
+  file:
+    backupCount: 2
+    class: logging.handlers.RotatingFileHandler
+    filename: /var/log/synapse/homeserver.log
+    formatter: precise
+    maxBytes: 10485760
+loggers:
+  synapse.access.http.8008:
+    level: WARNING
+  synapse.http.client:
+    level: WARNING
+  synapse.http.server:
+    level: WARNING
+root:
+  handlers:
+  - file
+  level: INFO
+version: 1
