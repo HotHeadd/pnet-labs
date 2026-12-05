@@ -510,54 +510,49 @@ RTT в этом замере — 2 мс (@lst-media-stats). Это разова�
 #show table.cell: set text(size: 12pt)
 #set table(
   align: left + top,
-  inset: (x: 5pt, y: 4pt),
-  fill: (_, row) => if row == 0 { rgb("#f2f2f2") },
-  stroke: (_, row) => (bottom: if row == 0 { 0.7pt + gray } else { 0.35pt + luma(200) }),
+  inset: (x: 5pt, y: 5pt),
+  stroke: (_, row) => (bottom: if row == 0 { 0.6pt } else { 0.3pt + gray }),
 )
-#figure(
-  table(
-    columns: (1.1fr, 1.7fr, .8fr),
-    table.header([*Требование*], [*Результат*], [*Материалы*]),
-    [XMPP: Openfire, Spark и Gajim], [Доставка текста в обе стороны; пароль из LDAP. Файл не передан.], [Рис.~@fig-gajim-chat, @fig-gajim-file-unavailable],
-    [Matrix: Synapse, PostgreSQL и Element], [Личный чат и файл с совпадающей SHA-256.], [Рис.~@fig-matrix-chat; лист.~@lst-matrix-file],
-    [Учётные записи и SSO], [Трое из OpenLDAP в Keycloak. Meet → Element без повторного пароля.], [Рис.~@fig-keycloak, @fig-matrix-alice],
-    [LiveKit: трое, захват окна и данные], [Три профиля в комнате; получены окно и сообщение data-канала.], [Рис.~@fig-rtc-udp-rejoin, @fig-screen-bob, @fig-data-channel],
-    [GW: HTTPS и фильтрация], [HTTP → HTTPS, 5222 и 7881 недоступны клиенту, медиапоток по UDP.], [Лист.~@lst-external-ports-result, @lst-rtc-udp],
-  ),
-  caption: [Результаты по обязательным блокам варианта 1],
-) <tab-variant>
 
-#[
-#show figure.where(kind: table): set block(breakable: true)
+OpenLDAP вернул базу `dc=lab,dc=local` и записи Alice, Bob и Charlie.
+Все трое появились в Keycloak; с зарегистрированным адресом возврата
+открылась форма входа (HTTP 200; рисунки @fig-ldap-users,
+@fig-ldap-boundaries, @fig-keycloak и @fig-identity-checks).
+
+В Spark и Gajim вошли по паролю OpenLDAP и обменялись сообщениями
+через TLS на порту 443 (рисунки @fig-gajim-chat и @fig-xmpp-file-result).
+В Element Alice и Bob переписывались в зашифрованном чате, а SHA-256
+скачанного файла совпала с исходной. Alice открыла Element из той же
+сессии Keycloak, что и Meet, без повторного ввода пароля
+(рисунки @fig-matrix-chat и @fig-matrix-alice, листинг @lst-matrix-file).
+
+В комнате LiveKit подключились трое. Bob получил окно терминала Alice
+и сообщение по каналу данных. После закрытия TCP 7881 Charlie
+подключился заново по UDP; отдельная проверка `lk room join` завершилась
+с кодом 0 (рисунки @fig-screen-bob, @fig-data-channel, @fig-rtc-udp-rejoin
+и @fig-rtc-cli). Запрос с действующим JWT вернул HTTP 200
+(рисунок @fig-rtc-token-validation).
+
+На шлюзе HTTP вернул редирект 308, а HTTPS — 200 с проверкой
+сертификата. В контрольном опыте оба ответа совпали, но после
+включения TLS путь запроса исчез из открытого захвата
+(листинги @lst-external-ports-result и @lst-same-route-result).
+
 #figure(
   table(
-    columns: (1.25fr, 1.15fr, 1.3fr, .65fr),
-    table.header([*Сценарий*], [*Ожидалось*], [*Получено*], [*Материалы*]),
-    [OpenLDAP: поиск по LDAPS], [Три записи], [Alice, Bob, Charlie], [Рис.~@fig-ldap-users],
-    [OpenLDAP: Root DSE], [Опубликован контекст], [`dc=lab,dc=local`], [Рис.~@fig-ldap-boundaries],
-    [OpenLDAP: неверный bind], [Отказ], [LDAP 49], [Рис.~@fig-ldap-boundaries],
-    [Keycloak: синхронизация], [Три записи], [Три записи в realm lab], [Рис.~@fig-keycloak],
-    [Keycloak: callback], [Форма входа], [HTTP 200], [Рис.~@fig-identity-checks],
-    [Keycloak: неверный callback], [Отказ], [HTTP 400], [Рис.~@fig-identity-checks],
-    [Openfire: внешний TLS], [Вход двух клиентов], [Spark и Gajim онлайн], [Рис.~@fig-gajim-chat],
-    [Openfire: двусторонний чат], [Два сообщения], [Оба получены], [Рис.~@fig-xmpp-file-result],
-    [Openfire: прямой TCP 5222], [Нет соединения], [`filtered`], [Лист.~@lst-external-ports-result],
-    [Synapse: вход из Meet], [Без нового пароля], [Alice вошла в Element], [Рис.~@fig-matrix-alice],
-    [Synapse: чат и файл], [Ответ и совпадение SHA-256], [Ответ получен, хэши равны], [Лист.~@lst-matrix-file],
-    [Synapse: пароль без OIDC], [Отказ], [HTTP 400], [Рис.~@fig-identity-checks],
-    [GW: HTTP → HTTPS], [Редирект], [HTTP 308], [Лист.~@lst-external-ports-result],
-    [GW: HTTPS Matrix], [HTTP 200, доверенный УЦ], [HTTP 200, TLS verify 0], [Лист.~@lst-external-ports-result],
-    [GW: внешний доступ к backend], [IM и RTC отфильтрованы], [`filtered`], [Лист.~@lst-external-ports-result],
-    [Контрольный маршрут: HTTP → HTTPS], [Одинаковый ответ; URI скрыт после TLS], [200 / 200; хэши равны; URI виден в 1 / 0 трасс], [Лист.~@lst-same-route-result],
-    [RTC: `lk room join`], [Подключение через GW], [Вход и код выхода 0], [Рис.~@fig-rtc-cli],
-    [RTC: повторный вход Charlie], [Соединение по UDP], [UDP, три потока], [Рис.~@fig-rtc-udp-rejoin],
-    [RTC: экран и канал данных], [Окно и строка у Bob], [Оба получены], [Рис.~@fig-screen-bob, @fig-data-channel],
-    [RTC: JWT], [200 с действующим JWT, иначе 401], [Валидация: 200 / 401 / 401; WebSocket: 401 / 401], [Рис.~@fig-rtc-token-validation],
+    columns: (1.45fr, 1.05fr, 1.2fr, auto),
+    table.header([*Сценарий*], [*Ожидалось*], [*Получено*], [*Подтверждение*]),
+    [Вход с отсутствующей учётной записью LDAP], [Отказ во входе], [LDAP 49], [Рис.~@fig-ldap-boundaries],
+    [Неверный адрес возврата в Keycloak], [Отказ до входа], [HTTP 400], [Рис.~@fig-identity-checks],
+    [Вход в Synapse по паролю без OIDC], [Отказ во входе], [HTTP 400], [Рис.~@fig-identity-checks],
+    [Прямое подключение к XMPP на TCP 5222], [Нет соединения], [`filtered`], [Лист.~@lst-external-ports-result],
+    [Подключение к внутренним портам IM и RTC, включая TCP 7881], [Порты недоступны с WORKSTATION], [`filtered`], [Лист.~@lst-external-ports-result],
+    [Запрос LiveKit без JWT или с просроченным JWT], [Отказ при проверке токена и входе], [HTTP 401 в обоих случаях], [Рис.~@fig-rtc-token-validation],
   ),
-  caption: [Ожидаемые и фактические результаты проверок],
+  caption: [Проверки отказа в доступе],
 ) <tab-results>
-]
 
+#pagebreak(weak: true)
 == Сравнение XMPP и Matrix
 
 Память служб измерена одновременно на IM через `systemctl show`.
@@ -567,22 +562,29 @@ RTT в этом замере — 2 мс (@lst-media-stats). Это разова�
 
 #figure(
   table(
-    columns: (1.2fr, 1fr, 1fr),
+    columns: (2fr, 1fr, 1fr),
+    align: (left, right, right),
     table.header([*Критерий*], [*Openfire*], [*Synapse*]),
-    [Память службы, МиБ], table.cell(align: right)[340], table.cell(align: right)[94],
-    [Строки серверной настройки], [70: XML, свойства и JVM], [52: homeserver.yaml],
-    [Интерактивные клиенты], [2: Spark, Gajim], [1: Element Web],
-    [Ручной повтор пароля после Meet], [1 вход по LDAP], [0 при действующей сессии Keycloak],
-    [Сообщения Alice ↔ Bob], [2 из 2 доставлены], [2 из 2 доставлены],
-    [Передача файла 57 байт], [0 из 2 направлений; отказ или недоступная отправка], [1 из 1; SHA-256 совпала],
+    [Память службы, МиБ], [340], [94],
+    [Строки настройки], [70], [52],
+    [Проверенные клиенты], [2], [1],
+    [Повторные вводы пароля после Meet], [1], [0],
+    [Доставленные сообщения], [2 из 2], [2 из 2],
+    [Успешные передачи файла (57 байт)], [0 из 2], [1 из 1],
   ),
   caption: [Сравнение Openfire и Synapse на узле IM],
 ) <tab-messengers>
 
 #terminal-shot("img/im-messenger-memory.png", [Память служб Openfire и Synapse и общий расход IM]) <fig-im-messenger-memory>
 
-В подсчёт строк вошли сохранённые серверные листинги с пустыми строками
-и комментариями. Время чистой установки сопоставить нельзя: установка
+Для Openfire считали строки XML, свойств и настроек JVM; для Synapse —
+`homeserver.yaml`. В обоих случаях учтены пустые строки и комментарии.
+Из клиентов проверили Spark и Gajim для Openfire и Element Web для Synapse.
+При передаче файла Spark получил отказ, а в Gajim отправка была недоступна
+(рисунки @fig-xmpp-file-result и @fig-gajim-file-unavailable). В Element
+контрольная сумма SHA-256 скачанного файла совпала с исходной
+(листинг @lst-matrix-file).
+Время чистой установки сопоставить нельзя: установка
 Synapse включала исправление окружения, а имеющийся таймер Openfire
 относится к повторному запуску установки. RTT относится к общему LiveKit,
 поэтому не используется как оценка задержки одного из мессенджеров.
@@ -611,18 +613,39 @@ RTC проверен в комнате с тремя браузерными пр
 На IM nginx разделяет виртуальные хосты, которые GW передаёт на общий
 внутренний порт 8088. Stream-конфигурация приведена в @lst-nginx-mux.
 
-#show raw.where(block: true): set text(size: 9pt)
-#figure(raw(read("configs/gw-nginx-stream.conf"), lang: "nginx", block: true), caption: [Разделение HTTPS и XMPP с проверкой TLS backend]) <lst-nginx-mux>
-#figure(raw(read("configs/gw-nginx-common.conf"), lang: "nginx", block: true), caption: [Общие директивы nginx на GW]) <lst-gw-common>
-#figure(raw(read("configs/gw-nginx-http.conf"), lang: "nginx", block: true), caption: [Внешние виртуальные хосты и маршруты nginx на GW]) <lst-gw-http>
-#figure(raw(read("configs/im-nginx.conf"), lang: "nginx", block: true), caption: [Виртуальные хосты и внутренние маршруты nginx на IM]) <lst-im-http>
+#set raw(theme: none)
+#show raw.where(block: true): set text(size: 10pt)
+#show raw.where(block: true): set par(leading: 0.45em)
+#show figure.where(kind: raw): set figure.caption(position: top)
+#show figure.where(kind: raw): set block(above: 1em, below: 1em)
+
+#let config-listing(path, lang, caption) = figure(
+  {
+    show raw.line: line => {
+      // Wrap only in the PDF, preferring spaces when a line is too wide.
+      if line.text.clusters().len() <= 73 {
+        line.body
+      } else {
+        line.text.matches(regex(".{1,72}(?: |$)|.{1,73}"))
+          .map(part => text(part.text)).join(linebreak() + h(1em))
+      }
+    }
+    raw(read(path), lang: lang, block: true)
+  },
+  kind: raw,
+  caption: [#caption \ #raw(path)],
+)
+
+#config-listing("configs/gw-nginx-stream.conf", "nginx", [Разделение HTTPS и XMPP с проверкой TLS backend]) <lst-nginx-mux>
+#config-listing("configs/gw-nginx-common.conf", "nginx", [Общие директивы nginx на GW]) <lst-gw-common>
+#config-listing("configs/gw-nginx-http.conf", "nginx", [Внешние виртуальные хосты и маршруты nginx на GW]) <lst-gw-http>
+#config-listing("configs/im-nginx.conf", "nginx", [Виртуальные хосты и внутренние маршруты nginx на IM]) <lst-im-http>
 
 = Приложение. Сценарии и файлы настройки
 
 В листингах пароль и закрытый ключ не приводятся. Например, на IM
 параметры контейнера Keycloak хранятся в `/etc/sa7/keycloak.env` с правами `0600`.
 
-#let config-listing(path, lang, caption) = figure(raw(read(path), lang: lang, block: true), caption: caption)
 #config-listing("tools/create-topology.py", "python", [Создание топологии в пустой СА7]) <lst-topology-config>
 #config-listing("tools/repair-ca.py", "python", [Диагностика, перевыпуск и проверка сертификата УЦ]) <lst-ca-repair>
 #config-listing("commands/configure-directory.py", "python", [Настройка OpenLDAP и проверочный запрос каталога]) <lst-directory-config>
