@@ -13,7 +13,8 @@
 MCP-сервер `pnetlab` ([omichelbraga/pnetlab-mcp-server](https://github.com/omichelbraga/pnetlab-mcp-server)), PNETLab 5.x offline,
 хост 100.100.57.19 (Tailscale). MCP-аккаунты команды — `vlad_pc`, `vova_pc`, `serj_pc`, `micha_pc`; люди в браузере — под своими
 веб-аккаунтами (vlad, vladimir, serjei, micha): один логин в MCP и в браузере выбивают друг друга. MCP pnetlab подключён только
-в этом репо: `.mcp.json` → `tools/pnet-mcp.sh` → `tools/pnet-mcp.py` (аккаунт из `.pnet-account`, пароль из файла кредов).
+в этом репо: `.mcp.json` (Claude Code) или `opencode.json` (OpenCode 2) → `tools/pnet-mcp.sh` → `tools/pnet-mcp.py`
+(аккаунт из `.pnet-account`, пароль из файла кредов).
 В Claude Desktop MCP pnetlab убран (2026-10-23; историческая запись). Установка для людей — `TEAM.md`.
 Windows-ПК (micha_pc, 2026-10-23): сервер в `C:\Users\Mikle\mcp\pnetlab-mcp-server` (venv `.venv\Scripts\python.exe`, нужен
 `pip install "mcp<2"` — с mcp 2.x нет FastMCP), подключён `claude mcp add pnetlab --scope local` (историческая настройка Claude Code, перекрывает `.mcp.json`) с env
@@ -142,8 +143,9 @@ Windows-ПК (micha_pc, 2026-10-23): сервер в `C:\Users\Mikle\mcp\pnetlab
   Состояние живой лабы проверять отдельно перед работой: записи 2026-10-16–24 не подтверждают её текущее состояние.
 - Карта проекта: `HUMAN.md`; командная работа: `TEAM.md`; сценарии защиты: `<лаба>/demo-checks.md`.
   `BKS/lab1` — завершённая сеть ГО/филиала, `BKS/lab2` — отдельный стенд Ubuntu-МЭ (вариант 6), `SA/` пока без лаб.
-- Конфигурация MCP для Codex лежит в `.codex/config.toml`; для Claude Code — в `.mcp.json`. Обе запускают
-  `sh tools/pnet-mcp.sh`. Не переносить команды настройки Claude CLI в Codex простой заменой имени.
+- Конфигурация MCP для OpenCode 2 лежит в `opencode.json`, для Claude Code — в `.mcp.json`. Обе запускают
+  `sh tools/pnet-mcp.sh`. Для Codex эта же команда настраивается в `.codex/config.toml`.
+  Не переносить команды настройки Claude CLI в Codex простой заменой имени.
   Сначала проверить доступные инструменты текущей сессии; отсутствие Dropbox-коннектора не означает отсутствие методички:
   проверить локальную `preamble/`. Сам аудит репозитория не требует входа в PNETLab или консоли устройств.
 - Сборка существующих отчётов из корня: `make BKS/lab1`, `make BKS/lab2`; просмотр изменений: `git diff --check`.
