@@ -1,0 +1,15 @@
+  </localfile>
+
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/dpkg.log</location>
+  </localfile>
+
+  <active-response>
+    <disabled>no</disabled>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>100811</rules_id>
+    <timeout>60</timeout>
+  </active-response>
+</ossec_config>

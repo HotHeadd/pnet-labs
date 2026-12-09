@@ -1,0 +1,4 @@
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+-rwxr-x--- 1 root wazuh 30432 Nov 20 11:22 /var/ossec/active-response/bin/firewall-drop

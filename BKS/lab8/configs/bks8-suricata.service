@@ -1,0 +1,12 @@
+# BKS8 IDS: захват порта со стороны CLIENT (ens3, NET-A), логи /var/log/suricata
+[Unit]
+Description=BKS8 Suricata IDS (af-packet ens3)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/suricata --af-packet=ens3 -k none -c /etc/suricata/bks8.yaml -S /etc/suricata/bks8.rules -l /var/log/suricata
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

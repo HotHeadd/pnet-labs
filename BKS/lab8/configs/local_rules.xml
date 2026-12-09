@@ -1,0 +1,23 @@
+<group name="soc8,">
+  <rule id="100813" level="3">
+    <decoded_as>soc8-http</decoded_as>
+    <url type="pcre2">^/soc8/start$</url>
+    <description>SOC8: стартовый HTTP-запрос</description>
+  </rule>
+  <rule id="100810" level="3">
+    <decoded_as>soc8-http</decoded_as>
+    <url type="pcre2">^/soc8/check$</url>
+    <description>SOC8: обращение к контрольному ресурсу</description>
+  </rule>
+  <rule id="100811" level="12" frequency="3" timeframe="75">
+    <if_matched_sid>100810</if_matched_sid>
+    <same_srcip />
+    <srcip>10.81.0.30</srcip>
+    <description>SOC8: серия обращений с тестового адреса</description>
+  </rule>
+  <rule id="100812" level="3">
+    <program_name>^soc8-op$</program_name>
+    <match>baseline ready</match>
+    <description>SOC8: оператор подтвердил готовность</description>
+  </rule>
+</group>

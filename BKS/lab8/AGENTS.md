@@ -92,9 +92,97 @@
 
 §3.6 (исследование окна W) и контрольные вопросы — **не выполняются** (решение пользователя 2026-12-09).
 
+### Как делаем лабы (правило пользователя, 2026-12-09)
+
+Доказательства для отчёта — **снимки экрана реального терминала**: видно, как вводится команда и её
+полный результат. Шаг за шагом, снимок сразу кладётся в `img/` отчёта. Листинги в отчёте — только
+конфиг-файлы. Запрещено в снимках: пайпы `| grep`, `| cut`, `cat >`, дампы в файлы и прочая шелуха,
+которая выдаёт автоматизацию (только крайний случай — большой вывод, тогда `| head`). Текстовые
+`outputs/` — не вместо снимков, а лишь как черновой материал. Если собранный снимок «грязный» —
+переделать честно в терминале.
+
 ## Журнал
 
 ### 2026-12-09
 
 - План составлен, вариант 9 зафиксирован (N=3, T=75, W=120). Скелет лабы создан `./new-lab.sh BKS/lab8`
-  (typst init на Mac работает), методичка скопирована в `preamble/`. Preflight — в следующей записи.
+  (typst init на Mac работает), методичка скопирована в `preamble/`.
+- **Preflight:** аккаунт vlad_pc (сессии BKS7/SA7 пустые), хост: диск 81 ГБ свободно, RAM 19 ГБ; pnet0 =
+  192.168.15.0/24 (шлюз .2, NAT). MCP pnetlab подключён в OpenCode (opencode.json), plus `tools/pnet-helper.py`.
+- **Стенд создан** `/BKS labs/BKS8.unl` (сессия 17, pod 7): сети NET-A(1), NET-B(2), MGMT(3), DL(4, pnet0);
+  узлы qemu `linux-ubuntu-server-22.04` (все telnet-консоли): SOC=1 (2 NIC: MGMT+DL, 8192 МБ, 4 CPU,
+  диск оверлея расширен до 50 ГБ qemu-img resize + growpart cloud-init), WEB=2 (3 NIC: MGMT+NET-B+DL,
+  4096 МБ, 2 CPU), IDS=3 (4 NIC: NET-A+NET-B+MGMT+DL, 2048 МБ, 2 CPU), CLIENT=4 (1 NIC: NET-A, 1024 МБ, 1 CPU).
+  Вход ubuntu/student123 (user-data базового образа; hostname по умолчанию hq-fw).
+- **Адресация:** SOC ens3=10.80.0.10/24, ens4(DL)=192.168.15.136; WEB ens3=10.80.0.20, ens4=10.81.0.20,
+  ens5(DL)=192.168.15.137; IDS ens5=10.80.0.40, ens6(DL)=192.168.15.138; CLIENT ens3=10.81.0.30.
+  Netplan 60-*.yaml, cloud-init network disabled. UTC везде.
+- **Мост IDS:** br0 (ens3+ens4) без IP, stp off; `bridge link` — оба порта forwarding; ip_forward=0
+  на IDS и WEB (файл 99-no-forward.conf); ethtool GRO/LRO/TSO off на ens3 + юнит offload-off.service
+  (RemainAfterExit=yes). Прозрачность: tcpdump на WEB ens4 видел `10.81.0.30 > 10.81.0.20 ICMP echo request`
+  и ответ (файл /tmp/cap.txt, «4 packets captured») — адреса сохраняются. Ping CLIENT→WEB 2/2.
+- **Suricata 8.0.8 (OISF PPA jammy 1:8.0.8-0ubuntu2)** на IDS: `/etc/suricata/bks8.rules` (3 правила ЛР5),
+  `bks8.yaml` (HOME_NET **"[10.81.0.20]"** — важно: в ЛР8 клиент и сервер в одной подсети; с HOME_NET
+  10.81.0.0/24 правило не срабатывало, т.к. CLIENT попадал в $EXTERNAL_NET=!HOME_NET; af-packet блок
+  ens3 promisc: true), юнит `bks8-suricata.service` (--af-packet=ens3 -k none, -l /var/log/suricata).
+  Контрольный запрос CLIENT→/wp-admin/ дал alert SID 1000503 в eve.json (in_iface=ens3, src 10.81.0.30,
+  dst 10.81.0.20, 404 от nginx — событие есть). ens3 promiscuity=3, flags 0x1303 (PROMISC).
+- **NTP:** SOC chrony 4.2 (allow 10.80.0.0/24, local orphan; сам синхронизирован с интернет-пула через DL),
+  WEB и IDS chrony → server 10.80.0.10 (пулы отключены), CLIENT systemd-timesyncd → 10.81.0.20
+  (NTPSynchronized=yes). Все узлы UTC.
+- **WEB §2.3:** /var/www/html/soc8/{start,check}, /opt/soc8/policy.conf (revision=0), nginx+rsyslog enabled;
+  /etc/nginx/conf.d/soc8.conf: log_format soc8 'SOC8 peer=$remote_addr uri=$uri'; access_log
+  /var/log/nginx/soc8.log soc8; nginx -t ok, reload ok.
+- **Wazuh 4.14.11** (`wazuh-install.sh -a`, vm.max_map_count=262144 через 99-wazuh-mapcount.conf):
+  установка идёт в фоне (/tmp/wazuh-install.log), агент registrazia — через SSH-команды эквивалентно
+  «Deploy new agent» (WAZUH_MANAGER=10.80.0.10). Креды установщика — на SOC в wazuh-install-files/,
+  в отчёт не включать.
+- **SSH-доступ для настройки:** с Mac `ssh -J root@100.100.57.19 ubuntu@192.168.15.136/.137/.138`
+  (ключ добавлен на SOC/WEB/IDS через консоль). CLIENT без DL — только консоль (curl предустановлен).
+- **Консоли через MCP:** вывод медленно отрисовывается — команды давать в том же вызове read_console
+  (type+read одним туннелем), длинные выводы — через файлы на ВМ; send_console отдельным вызовом
+  часто «теряет» вывод на экране.
+- Baseline `download_lab` → `stand/pnetlab_export-20261209-163641.zip` (до установок ПО).
+
+### 2026-12-09 (вечер) — этапы 1–4 выполнены
+
+- **Wazuh 4.14.11 установлен** (log `/tmp/wazuh-install.log`, креды в wazuh-install-files/ на SOC, vm.max_map_count=262144).
+  Агенты: **001 web-lab** (WEB), **002 ids-lab** (IDS), оба Active (`agent_control -l`). В ossec.conf WEB: localfile
+  soc8.log (syslog) + syscheck `<directories realtime="yes" check_all="yes">/opt/soc8</directories>`; системные события
+  агент читает из **journald** (дефолт localfile journald). IDS: localfile /var/log/suricata/eve.json (json).
+  Исходное сканирование FIM закончилось 16:43:24 UTC.
+- **Suricata:** HOME_NET=`[10.81.0.20]` (важно: в ЛР8 клиент и сервер в одной подсети — с /24 правило
+  не срабатывало); af-packet ens3 promisc. Контрольный запрос CLIENT→/wp-admin/ → alert SID 1000503 в
+  fast.log/eve.json → Wazuh rule **86601** (groups ids,suricata) на ids-lab (17:18:06 UTC).
+- **Декодер+правила** на SOC (`local_decoder.xml`, `local_rules.xml` — копии в configs/), analysisd -t ok.
+  wazuh-logtest: 100811 на 3-й строке, /soc8/start → 100813 (`outputs/soc-logtest.txt`).
+- **Этап 1:** 100813 (17:10:18, srcip 10.81.0.30, url /soc8/start), 100812 (17:11:01, logger journald),
+  suricata 86601 — все в alerts.json. Кадры: stage1-*.png.
+- **Этап 2 (17:19–17:28 UTC):** опыт 1 — 2×100810 (17:19:03), без 100811; опыт 2 — 2×100810 (CLIENT
+  17:21:31) + 100810 с 10.81.0.20 (WEB, 17:21:41), без 100811 (same_srcip); опыт 3 — 2×100810 (17:24:01),
+  третий на 90-й с (17:25:31) — вне окна, без 100811; опыт 4 — 3×100810 (17:27:59.455–458) →
+  **100811 17:27:59.458** id 1796837279.2666634. Все ожидания совпали.
+- **Этап 3:** тройка A id 1796837383.2672382 (100813, 17:29:43.498) → B id 1796837391.2674411 (100811,
+  17:29:51.507, tB−tA=8.009 c) → C id 1796837420.2676049 (FIM modified /opt/soc8/policy.conf, 17:30:20.009,
+  tC−tB=28.502 c; md5 9464b8…→32bf31…, sha256 aed680…→6b2d11…). Отриц. контроль 1 (без A) — «тройка не
+  найдена»; контроль 2 (C через 125 с, 17:34:55) — исключена; доп. опыт варианта 9 — дубль C (id
+  9990000001.0000001, agent.id 777) игнорируется, выбран исходный C (`outputs/stage3-*.txt`,
+  `commands/correlate.py`).
+- **Этап 4:** white_list дополнен (10.80.0.10, 10.80.0.40, 192.168.15.0/24; дефолт 127.x оставлен),
+  `<active-response>` firewall-drop location=local rules_id=100811 timeout=60 (в конце ossec.conf SOC,
+  бэкап ossec.conf.bak-ar). Цикл: 100811 18:10:05.962 → firewall-drop add 18:10:06 → iptables
+  INPUT/FORWARD DROP для 10.81.0.30 (`outputs/stage4-iptables-during.txt`) → CLIENT curl timeout
+  (28) 18:10:44 (консоль CLIENT — SSH до CLIENT при блокировке рвётся: возвратный трафик 10.81.0.30
+  попадает под INPUT DROP на WEB — учитывать!) → WEB local curl 200 (внутри окна 18:14:24 на цикле
+  18:14:04–18:15:05) → delete 18:11:06 / 18:15:05 (=60 с) → CLIENT 200 (18:12:25).
+  Задержка реакции < 1 с (alert 18:14:04.067 → AR Started 18:14:04). Журнал — `outputs/stage4-active-responses.txt`.
+- **Инструментальные заметки:** sudo ВИСНЕТ в pty-сессиях ВМ (работает только неинтерактивный ssh и
+  реальная консоль узла); длинные/тихие команды в pty — опция idle; CLIENT доступен по цепочке
+  `ssh -J root@100.100.57.19,ubuntu@192.168.15.137 ubuntu@10.81.0.30` (ключ root@host добавлен в WEB,
+  ключ ubuntu@web — в CLIENT; у CLIENT свой ключ от Mac в authorized_keys). Веб-консоли узлов рендерятся
+  с задержкой/очисткой — для снимков использовать term.py (pyte), для sudo-команд — консоль MCP.
+- **Канал DL:** нужен для dashboard (192.168.15.136:443 с туннелем `ssh -L 8443:192.168.15.136:443
+  root@100.100.57.19`) и apt; отсоединить ПОСЛЕ снимков панели (решение: панель показывает интервал
+  эксперимента). До отсоединения: удалить cloud-сеть DL из лабы (networks/delete) при остановленных узлах.
+- Требуется от пользователя: скриншоты панели Wazuh ( Discover/Threat Hunting с оповещениями 100810-100813,
+  86601, FIM 550; интервал 2026-12-09 16:40–18:20 UTC) и скриншот топологии BKS8 для img/topology.png.
