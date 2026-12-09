@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400">
+  <rect width="860" height="400" fill="white"/>
+  <!-- сегменты A и B -->
+  <path d="M182 128H272" stroke="#334155" stroke-width="3"/>
+  <path d="M450 128H518" stroke="#334155" stroke-width="3"/>
+  <!-- мост внутри IDS -->
+  <path d="M361 173V232 M451 232H520" stroke="none"/>
+  <!-- сеть управления: IDS (ens5), WEB (ens3), SOC, DL -->
+  <path d="M361 196V330" stroke="#334155" stroke-width="3"/>
+  <path d="M620 166V330" stroke="#334155" stroke-width="3"/>
+  <path d="M98 300V330 M98 330H620" stroke="#334155" stroke-width="3"/>
+  <path d="M514 300V330" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M514 330H700" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <g fill="#eef5fb" stroke="#334155" stroke-width="2">
+    <rect x="22" y="93" width="160" height="70" rx="8"/>
+    <rect x="272" y="93" width="178" height="80" rx="8"/>
+    <rect x="518" y="93" width="204" height="73" rx="8"/>
+    <rect x="18" y="230" width="160" height="70" rx="8"/>
+  </g>
+  <rect x="430" y="230" width="168" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <g font-family="sans-serif" fill="#172554" text-anchor="middle">
+    <g font-size="16" font-weight="bold">
+      <text x="102" y="120">CLIENT</text>
+      <text x="361" y="117">IDS / Suricata 8</text>
+      <text x="620" y="120">WEB</text>
+      <text x="98" y="257">SOC / Wazuh 4.14</text>
+    </g>
+    <g font-size="13">
+      <text x="102" y="143">10.81.0.30/24</text>
+      <text x="102" y="158">HTTP-клиент</text>
+      <text x="361" y="139">мост br0: ens3–ens4, без IP</text>
+      <text x="361" y="155">eve.json → агент ids-lab</text>
+      <text x="361" y="170">10.80.0.40/24 (ens5)</text>
+      <text x="620" y="143">10.80.0.20/24 (ens3) — agent</text>
+      <text x="620" y="158">10.81.0.20/24 (ens4) — nginx</text>
+      <text x="98" y="277">10.80.0.10/24</text>
+      <text x="98" y="292">manager · indexer · dashboard</text>
+      <text x="514" y="262">облако pnet0 (DL)</text>
+      <text x="514" y="278">канал установки (врем.)</text>
+    </g>
+    <g font-size="12" fill="#475569">
+      <text x="227" y="114">NET-A</text>
+      <text x="484" y="114">NET-B</text>
+      <text x="361" y="205">promisc, GRO/LRO off</text>
+      <text x="200" y="348">MGMT 10.80.0.0/24 — TCP 1514 (данные агентов), 1515 (регистрация)</text>
+      <text x="710" y="348">192.168.15.0/24</text>
+    </g>
+  </g>
+</svg>

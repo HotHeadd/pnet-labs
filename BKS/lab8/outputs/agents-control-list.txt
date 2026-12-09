@@ -1,0 +1,8 @@
+
+Wazuh agent_control. List of available agents:
+   ID: 000, Name: soc (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: web-lab, IP: any, Active
+   ID: 002, Name: ids-lab, IP: any, Active
+
+List of agentless devices:
+
