@@ -1,0 +1,13 @@
+$ ansible-lint
+Passed: 0 failure(s), 0 warning(s) on 34 files. Last profile that met the validation criteria was 'production'.
+
+$ molecule test (wireguard_node)
+INFO     Running default > converge
+INFO     Running default > idempotence
+INFO     Idempotence completed successfully.
+INFO     Running default > verify
+INFO     Verifier completed successfully.
+
+Log timestamps (pre-deployment checks):
+2026-12-10 17:34:58.683865506 +0300 lint.log
+2026-12-10 17:36:49.961656683 +0300 molecule.log

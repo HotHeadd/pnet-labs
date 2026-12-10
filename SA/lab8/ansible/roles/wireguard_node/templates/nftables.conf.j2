@@ -14,7 +14,7 @@ table inet sa8_filter {
 {% if wg_role == 'gateway' %}
         udp dport {{ wg_listen_port }} ct state new accept comment "WireGuard listen"
 {% endif %}
-        # Вход разрешённых матрицей портов на сам узел (конечная точка трафика).
+        # Вход на порты демо-сервиса; выбор разрешённого порта делает шлюз.
         # demo_web_ports задан в host_vars node-b; на gw/node-a переменной нет — список пуст.
         {% set input_tcp = demo_web_ports | default([]) %}
 {% for p in input_tcp %}
@@ -28,6 +28,7 @@ table inet sa8_filter {
 {% for rule in wg_allowed_tcp %}
         ip saddr {{ rule.src }} ip daddr {{ rule.dst }} tcp dport {{ rule.port }} accept comment "matrix {{ rule.src }} -> {{ rule.dst }}:{{ rule.port }}"
 {% endfor %}
+        counter drop comment "matrix default deny"
     }
 {% endif %}
 }

@@ -1,0 +1,16 @@
+NODE-B -> NODE-A:443: HTTP 000, curl exit=28
+
+GW wg0 ingress (tcpdump -Q in):
+17:39:14.132408 IP 10.80.1.22.44534 > 10.80.1.21.443: Flags [S], seq 2862132369, win 64860, options [mss 1380,sackOK,TS val 2801057849 ecr 0,nop,wscale 6], length 0
+
+GW wg0 egress for the same flow (tcpdump -Q out):
+0 packets captured
+
+GW forward: matrix default deny, packets 7 -> 9
+
+Final checks.yml, TCP 8443 enabled:
+    "msg": "Матрица подтверждена: порт 8443 разрешён, заблокированные порты [443] не отвечают."
+    "msg": "All assertions passed"
+PLAY RECAP *********************************************************************
+node-a                     : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node-b                     : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0

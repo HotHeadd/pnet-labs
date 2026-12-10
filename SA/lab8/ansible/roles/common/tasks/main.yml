@@ -16,7 +16,7 @@
   ansible.builtin.copy:
     dest: "/etc/sudoers.d/{{ netops_user }}"
     content: >-
-      {{ netops_user }} ALL=(ALL) NOPASSWD:
+      {{ netops_user }} ALL=(root) NOPASSWD:
       {{ netops_sudo_commands | join(', ') }}
     owner: root
     group: root

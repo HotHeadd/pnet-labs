@@ -23,8 +23,3 @@ wg_allowed_tcp:
 # управление пользователями и правами средствами Ansible)
 netops_user: netops
 netops_pubkey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIfGjTLz/25gPlNTbP97sPrT/70o9Zva/nptE1PoIMBx netops@sa8"
-# Разрешённые команды с повышением прав без пароля (ограниченный sudo)
-netops_sudo_commands:
-  - /usr/bin/wg
-  - /usr/sbin/nft
-  - /usr/bin/systemctl
