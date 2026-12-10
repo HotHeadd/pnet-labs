@@ -1,0 +1,107 @@
+/tmp/sa7-check-livekit-load.py: OK
+livekit-server version 1.13.11; lk version 2.20.2
+
+2 participants: one publisher + 1 subscribers; VP8 low, no simulcast, 15 s, 127.0.0.1 / UDP 46000
+Using api-key, api-secret from environment
+Starting load test with 1 video publishers, 1 subscribers, room: sa7-load-2
+publishing video track - ouneg_pub_0
+Finished connecting to room, waiting 15s
+subscribed to track ouneg_1 TR_VCZNmGPSuHUV3K video 1/1
+
+Track loading:
+┌────────┬───────────────────┬───────┬───────┬───────────┬───────────┐
+│ Tester │ Track             │ Kind  │ Pkts. │ Bitrate   │ Pkt. Loss │
+├────────┼───────────────────┼───────┼───────┼───────────┼───────────┤
+│ Sub 0  │ TR_VCZNmGPSuHUV3K │ video │ 412   │ 174.6kbps │ 0 (0%)    │
+└────────┴───────────────────┴───────┴───────┴───────────┴───────────┘
+
+Subscriber summaries:
+┌────────┬────────┬───────────────────────────┬─────────────────┬───────┐
+│ Tester │ Tracks │ Bitrate                   │ Total Pkt. Loss │ Error │
+├────────┼────────┼───────────────────────────┼─────────────────┼───────┤
+│ Sub 0  │ 1/1    │ 174.6kbps                 │ 0 (0%)          │ -     │
+│ Total  │ 1/1    │ 174.6kbps (174.6kbps avg) │ 0 (0%)          │ 0     │
+└────────┴────────┴───────────────────────────┴─────────────────┴───────┘
+SFU CPU: median 2.50, range 0.99–4.00 % of one vCPU; samples=8
+SFU RSS: median 58.23, range 58.18–58.27 MiB; samples=8
+Loopback TX: median 0.49, range 0.28–0.75 Mbit/s; samples=8
+RTCP jitter: median bucket (1, 10], observed buckets (1, 10] ms; samples=4
+RTCP RTT: median bucket (0, 50], observed buckets (0, 50] ms; samples=6
+
+4 participants: one publisher + 3 subscribers; VP8 low, no simulcast, 15 s, 127.0.0.1 / UDP 46000
+Using api-key, api-secret from environment
+Starting load test with 1 video publishers, 3 subscribers, room: sa7-load-4
+publishing video track - uepgy_pub_0
+subscribed to track uepgy_1 TR_VC7kc6QkCFSdcf video 1/1
+subscribed to track uepgy_2 TR_VC7kc6QkCFSdcf video 1/1
+Finished connecting to room, waiting 15s
+subscribed to track uepgy_3 TR_VC7kc6QkCFSdcf video 1/1
+
+Track loading:
+┌────────┬───────────────────┬───────┬───────┬───────────┬───────────┐
+│ Tester │ Track             │ Kind  │ Pkts. │ Bitrate   │ Pkt. Loss │
+├────────┼───────────────────┼───────┼───────┼───────────┼───────────┤
+│ Sub 0  │ TR_VC7kc6QkCFSdcf │ video │ 423   │ 177.7kbps │ 0 (0%)    │
+│        │                   │       │       │           │           │
+│ Sub 1  │ TR_VC7kc6QkCFSdcf │ video │ 423   │ 178.4kbps │ 0 (0%)    │
+│        │                   │       │       │           │           │
+│ Sub 2  │ TR_VC7kc6QkCFSdcf │ video │ 421   │ 180.7kbps │ 0 (0%)    │
+└────────┴───────────────────┴───────┴───────┴───────────┴───────────┘
+
+Subscriber summaries:
+┌────────┬────────┬───────────────────────────┬─────────────────┬───────┐
+│ Tester │ Tracks │ Bitrate                   │ Total Pkt. Loss │ Error │
+├────────┼────────┼───────────────────────────┼─────────────────┼───────┤
+│ Sub 0  │ 1/1    │ 177.7kbps                 │ 0 (0%)          │ -     │
+│ Sub 1  │ 1/1    │ 178.4kbps                 │ 0 (0%)          │ -     │
+│ Sub 2  │ 1/1    │ 180.7kbps                 │ 0 (0%)          │ -     │
+│ Total  │ 3/3    │ 533.2kbps (177.7kbps avg) │ 0 (0%)          │ 0     │
+└────────┴────────┴───────────────────────────┴─────────────────┴───────┘
+SFU CPU: median 3.00, range 1.99–7.00 % of one vCPU; samples=8
+SFU RSS: median 63.01, range 62.88–63.10 MiB; samples=8
+Loopback TX: median 0.97, range 0.32–1.50 Mbit/s; samples=8
+RTCP jitter: median bucket (1, 10], observed buckets (0, 10] ms; samples=7
+RTCP RTT: median bucket (0, 50], observed buckets (0, 50] ms; samples=10
+
+6 participants: one publisher + 5 subscribers; VP8 low, no simulcast, 15 s, 127.0.0.1 / UDP 46000
+Using api-key, api-secret from environment
+Starting load test with 1 video publishers, 5 subscribers, room: sa7-load-6
+publishing video track - lonam_pub_0
+subscribed to track lonam_1 TR_VCe5FbxjHePKqJ video 1/1
+subscribed to track lonam_2 TR_VCe5FbxjHePKqJ video 1/1
+subscribed to track lonam_3 TR_VCe5FbxjHePKqJ video 1/1
+subscribed to track lonam_4 TR_VCe5FbxjHePKqJ video 1/1
+Finished connecting to room, waiting 15s
+subscribed to track lonam_5 TR_VCe5FbxjHePKqJ video 1/1
+
+Track loading:
+┌────────┬───────────────────┬───────┬───────┬───────────┬───────────┐
+│ Tester │ Track             │ Kind  │ Pkts. │ Bitrate   │ Pkt. Loss │
+├────────┼───────────────────┼───────┼───────┼───────────┼───────────┤
+│ Sub 0  │ TR_VCe5FbxjHePKqJ │ video │ 434   │ 176.5kbps │ 0 (0%)    │
+│        │                   │       │       │           │           │
+│ Sub 1  │ TR_VCe5FbxjHePKqJ │ video │ 433   │ 177.9kbps │ 0 (0%)    │
+│        │                   │       │       │           │           │
+│ Sub 2  │ TR_VCe5FbxjHePKqJ │ video │ 431   │ 180.3kbps │ 0 (0%)    │
+│        │                   │       │       │           │           │
+│ Sub 3  │ TR_VCe5FbxjHePKqJ │ video │ 429   │ 183.1kbps │ 0 (0%)    │
+│        │                   │       │       │           │           │
+│ Sub 4  │ TR_VCe5FbxjHePKqJ │ video │ 427   │ 185.0kbps │ 0 (0%)    │
+└────────┴───────────────────┴───────┴───────┴───────────┴───────────┘
+
+Subscriber summaries:
+┌────────┬────────┬───────────────────────────┬─────────────────┬───────┐
+│ Tester │ Tracks │ Bitrate                   │ Total Pkt. Loss │ Error │
+├────────┼────────┼───────────────────────────┼─────────────────┼───────┤
+│ Sub 0  │ 1/1    │ 176.5kbps                 │ 0 (0%)          │ -     │
+│ Sub 1  │ 1/1    │ 177.9kbps                 │ 0 (0%)          │ -     │
+│ Sub 2  │ 1/1    │ 180.3kbps                 │ 0 (0%)          │ -     │
+│ Sub 3  │ 1/1    │ 183.1kbps                 │ 0 (0%)          │ -     │
+│ Sub 4  │ 1/1    │ 185.0kbps                 │ 0 (0%)          │ -     │
+│ Total  │ 5/5    │ 882.5kbps (176.5kbps avg) │ 0 (0%)          │ 0     │
+└────────┴────────┴───────────────────────────┴─────────────────┴───────┘
+SFU CPU: median 5.99, range 4.00–6.99 % of one vCPU; samples=8
+SFU RSS: median 68.71, range 68.57–68.74 MiB; samples=8
+Loopback TX: median 1.45, range 0.39–2.24 Mbit/s; samples=8
+RTCP jitter: median bucket (1, 10], observed buckets (0, 10] ms; samples=9
+RTCP RTT: median bucket (0, 50], observed buckets (0, 50] ms; samples=14

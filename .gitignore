@@ -4,6 +4,8 @@
 !**/preamble/*.pdf
 pnet.code-workspace
 mcp-creds.json
+private/
+.vault-pass
 __pycache__/
 .pnet-account
 .codex/*

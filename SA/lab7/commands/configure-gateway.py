@@ -42,7 +42,7 @@ if 'include /etc/nginx/streams-enabled/*.conf;' not in text:
 (root/'conf.d/sa7-common.conf').write_text('''map $http_upgrade $sa7_connection_upgrade { default upgrade; '' close; }
 set_real_ip_from 127.0.0.1;
 real_ip_header proxy_protocol;
-log_format sa7 '$remote_addr $host "$request_method $uri" $status request_id=$request_id';
+log_format sa7 '$time_iso8601 $remote_addr $host "$request_method $uri" $status request_id=$request_id';
 ''')
 common='''        proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
@@ -86,13 +86,14 @@ rtc='''server {
     access_log /var/log/nginx/sa7-access.log sa7;
     error_log /var/log/nginx/sa7-error.log warn;
     add_header X-Request-ID $request_id always;
-    location = / { return 302 /livekit/jwt/login; }
+    location = / { return 302 https://rtc.lab.local/livekit/jwt/login; }
     location ^~ /livekit/jwt/ {
         proxy_pass http://10.70.10.30:8080;
 '''+common+'''    }
     location = /livekit { proxy_pass http://10.70.10.30:7880/;
 '''+common+'''    }
     location ^~ /livekit/ { proxy_pass http://10.70.10.30:7880/;
+        proxy_buffering off;
 '''+common+'''    }
     location ~ ^/(images|icons|background-images)/ {
         proxy_pass http://10.70.10.30:3000/call$request_uri;

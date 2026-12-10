@@ -15,7 +15,7 @@ env={
  'KC_PROXY_HEADERS':'xforwarded','KC_PROXY_TRUSTED_ADDRESSES':'127.0.0.1,::1',
  'KC_TRUSTSTORE_PATHS':'/opt/keycloak/conf/truststores/sa7-ca.crt',
  'KC_HTTP_ACCESS_LOG_ENABLED':'true',
- 'KC_HTTP_ACCESS_LOG_PATTERN':'%t "%m %U" %s request_id=%{i,X-Request-ID}',
+ 'KC_HTTP_ACCESS_LOG_PATTERN':'%t "%m" %s request_id=%{i,X-Request-ID}',
  'KC_LOG_LEVEL':'INFO','JAVA_OPTS_KC_HEAP':'-Xms256m -Xmx768m'}
 file=conf/'keycloak.env';file.write_text(''.join(k+'='+v+'\n' for k,v in env.items()));file.chmod(0o600)
 name='sa7-keycloak';image='quay.io/keycloak/keycloak:26.8.2'

@@ -1,0 +1,11 @@
+{"exp": 1796915161, "issuer_matches_configured_key_id": true, "nbf": 1796915041, "sub": "sa7-token-check", "ttl_seconds": 120, "video": {"canPublish": false, "canPublishData": false, "canSubscribe": true, "room": "sa7-demo", "roomJoin": true}}
+Valid signed token: HTTP 200 (expected 200)
+No token: HTTP 401 (expected 401)
+Expired signed token: HTTP 401 (expected 401)
+Incorrect signature: HTTP 401 (expected 401)
+No roomJoin permission: HTTP 401 (expected 401)
+WebSocket with roomJoin: HTTP 101 (expected 101)
+WebSocket without token: HTTP 401 (expected 401)
+WebSocket with expired token: HTTP 401 (expected 401)
+Read participants in correct room: HTTP 200
+Read participants with token for wrong room: HTTP 401

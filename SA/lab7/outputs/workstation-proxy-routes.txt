@@ -1,0 +1,7 @@
+/tmp/sa7-check-proxy-routes.sh: OK
+Openfire /: HTTP 404
+Openfire /login.jsp: HTTP 404
+Openfire /http-bind/: HTTP 200, stream features received
+Native XMPP: TLSv1.3, verified certificate, stream features received
+Matrix discovery: https://matrix.lab.local
+RTC redirect: 302 https://rtc.lab.local/livekit/jwt/login

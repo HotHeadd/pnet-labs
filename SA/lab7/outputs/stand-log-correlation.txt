@@ -1,0 +1,39 @@
+[IM: Keycloak container access log]
+2026-12-10 15:19:09,460 INFO  [org.keycloak.http.access-log] (executor-thread-1) [10/Dec/2026:15:19:09 +0000] "POST" 302 request_id=78092be2aee2450767cec7bbccbd00a5
+
+[GW: /var/log/nginx/sa7-access.log]
+2026-12-10T18:19:09+03:00 192.168.15.244 sso.lab.local "POST /realms/lab/login-actions/authenticate" 302 request_id=78092be2aee2450767cec7bbccbd00a5
+2026-12-10T18:19:10+03:00 192.168.15.244 rtc.lab.local "GET /livekit/jwt/oidc/callback" 302 request_id=ab1458ef09e60096a9ac82b3f5628032
+2026-12-10T18:21:07+03:00 192.168.15.244 rtc.lab.local "GET /livekit/jwt/connection-details" 200 request_id=1a5970b1c732c6dd64dcbda195d1a056
+
+[RTC: journalctl -u sa7-jwt -o short-iso]
+2026-12-10T18:11:56+03:00 sa7-rtc gunicorn[836]: {"event": "remove_participant_failed", "identity": "alice", "request_id": "270f6d90b685bfef312b3974f4bb1017", "room": "sa7-demo"}
+2026-12-10T18:11:56+03:00 sa7-rtc gunicorn[836]: {"event": "backchannel_logout", "removed_participants": 1, "request_id": "270f6d90b685bfef312b3974f4bb1017"}
+2026-12-10T18:19:10+03:00 sa7-rtc gunicorn[835]: {"event": "oidc_login", "identity": "alice", "request_id": "ab1458ef09e60096a9ac82b3f5628032"}
+2026-12-10T18:21:07+03:00 sa7-rtc gunicorn[835]: {"correlation_id": "1a5970b1c732c6dd64dcbda195d1a056", "event": "jwt_issued", "identity": "alice", "request_id": "1a5970b1c732c6dd64dcbda195d1a056", "room": "sa7-audit-log-chain", "ttl": 120}
+2026-12-10T18:21:08+03:00 sa7-rtc gunicorn[835]: {"correlation_id": "1a5970b1c732c6dd64dcbda195d1a056", "event": "participant_joined", "identity": "alice", "request_id": "local", "room": "sa7-audit-log-chain"}
+
+[IM: query and credential-marker check in the new Keycloak access log]
+Access log records: 8; with query or credential markers: 0
+
+[Clock synchronization]
+sa7-gw
+NTPSynchronized=yes
+Last offset     : +0.006260543 seconds
+RMS offset      : 0.005595861 seconds
+Leap status     : Normal
+sa7-im
+NTPSynchronized=yes
+Last offset     : -0.006014969 seconds
+RMS offset      : 0.005769108 seconds
+Leap status     : Normal
+sa7-rtc
+NTPSynchronized=yes
+Last offset     : +0.000751623 seconds
+RMS offset      : 0.000751623 seconds
+Leap status     : Normal
+sa7-workstation
+NTPSynchronized=yes
+Last offset     : -0.001299207 seconds
+RMS offset      : 0.001299207 seconds
+Leap status     : Normal

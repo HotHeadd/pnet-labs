@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="708" viewBox="0 0 900 708">
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8">
       <path d="M0 0L8 4L0 8Z" fill="#334155"/>
@@ -7,7 +7,7 @@
       <path d="M0 0L8 4L0 8Z" fill="#17634c"/>
     </marker>
   </defs>
-  <rect width="900" height="620" fill="#fff"/>
+  <rect width="900" height="708" fill="#fff"/>
 
   <!-- Connection paths stay outside the node cards and clear of all labels. -->
   <g fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)">
@@ -72,6 +72,12 @@
       <text x="646" y="305">HTTP · TCP 8088</text>
       <text x="646" y="331">XMPP/TLS · TCP 5223</text>
     </g>
-    <text x="16" y="598" font-size="18">SSH к серверам разрешён только с PNETLab: 192.168.15.128.</text>
+    <g font-size="17">
+      <text x="16" y="592">matrix.lab.local — API и файлы; sso.lab.local — OIDC; xmpp.lab.local — BOSH → IM:8088</text>
+      <text x="16" y="617">xmpp-tcp.lab.local — Direct TLS → IM:5223</text>
+      <text x="16" y="642">rtc.lab.local — Meet → RTC:3000, выдача JWT → RTC:8080, сигнализация → RTC:7880</text>
+      <text x="16" y="667">GW:80 → HTTPS. TLS завершается на GW. Медиа идёт непосредственно к RTC.</text>
+      <text x="16" y="692">SSH к серверам разрешён только с PNETLab: 192.168.15.128.</text>
+    </g>
   </g>
 </svg>

@@ -1,0 +1,13 @@
+/tmp/sa7-check-tls-trust-control.sh: OK
+Server certificate: accepted; client trust: accepted.crt
+HTTP 200; TLS verify: 0
+curl exit: 0
+Server certificate: replacement; client trust: accepted.crt
+curl: (60) SSL certificate problem: self-signed certificate
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+HTTP 000; TLS verify: 18
+curl exit: 60

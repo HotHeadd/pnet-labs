@@ -28,7 +28,7 @@ common='''        proxy_set_header Host $host;
         proxy_read_timeout 600s;
 '''
 conf=Path('/etc/nginx/sites-available/sa7')
-conf.write_text('''log_format sa7 '$remote_addr $host "$request_method $uri" $status request_id=$http_x_request_id';
+conf.write_text('''log_format sa7 '$time_iso8601 $remote_addr $host "$request_method $uri" $status request_id=$http_x_request_id';
 server {
     listen 10.70.20.20:8088 default_server;
     server_name _;
@@ -50,6 +50,11 @@ server {
     location ~ ^(/_matrix|/_synapse/client) { proxy_pass http://127.0.0.1:8008;
 '''+common+'''    }
     location = /config.json { add_header Cache-Control "no-cache"; }
+    location = /.well-known/matrix/client {
+        default_type application/json;
+        add_header Access-Control-Allow-Origin "*";
+        return 200 '{"m.homeserver":{"base_url":"https://matrix.lab.local"}}';
+    }
     location / { try_files $uri $uri/ /index.html; }
 }
 server {
@@ -58,8 +63,8 @@ server {
     access_log /var/log/nginx/sa7-access.log sa7;
     location /http-bind/ { proxy_pass http://10.70.20.20:5280/http-bind/;
 '''+common+'''    }
-    location / { proxy_pass http://127.0.0.1:9090;
-'''+common+'''    }
+    # The Openfire admin console stays on IM loopback:9090.
+    location / { return 404; }
 }
 ''')
 link=Path('/etc/nginx/sites-enabled/sa7')

@@ -2,6 +2,7 @@
 """Команда или файл на госте SA7 через SSH PNET-хоста. Секреты не копирует."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -32,10 +33,18 @@ if a.file:
     digest=hashlib.sha256(a.file.read_bytes()).hexdigest()
     check='printf "%s  %s\\n" '+shlex.quote(digest)+' '+shlex.quote(remote)+' | sha256sum -c -'
     cmd='sudo -n bash -c '+shlex.quote('set -e\ncat > '+shlex.quote(remote)+'\n'+check+'\n'+start)
-inner=['ssh','-i','/root/.ssh/id_rsa_dy','-o','BatchMode=yes',
+expected=f'sa7-{a.node}'
+cmd=(f'actual=$(hostname -s); if [ "$actual" != {shlex.quote(expected)} ]; then '
+     f'printf "Expected {expected}, reached %s\\n" "$actual" >&2; exit 255; fi\n'
+     +cmd)
+namespace=os.environ.get('SA7_SSH_NETNS')
+inner=['ip','netns','exec',namespace] if namespace else []
+inner+=['ssh','-i','/root/.ssh/id_rsa_dy','-o','BatchMode=yes',
     '-o','StrictHostKeyChecking=accept-new',
-    '-o','ConnectTimeout=8','-o','ServerAliveInterval=10','-o','ServerAliveCountMax=3',
-    'labadmin@192.168.15.'+str(octet),cmd]
+    '-o','ConnectTimeout=8','-o','ServerAliveInterval=10','-o','ServerAliveCountMax=3']
+if namespace:
+    inner+=['-o',f'HostKeyAlias={expected}.{namespace}']
+inner+=['labadmin@192.168.15.'+str(octet),cmd]
 outer=['ssh','-o','BatchMode=yes','-o','IPQoS=none','-o','ConnectTimeout=15',
     '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3',
     'root@100.100.57.19',shlex.join(inner)]

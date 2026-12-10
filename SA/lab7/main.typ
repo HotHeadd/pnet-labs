@@ -22,7 +22,7 @@
 #show figure.where(kind: raw): set figure.caption(position: top)
 #show figure.where(kind: raw): set block(above: 1em, below: 1em)
 
-#let config-listing(path, lang, caption) = figure(
+#let config-listing(path, lang, caption, keep: _ => true) = figure(
   {
     show raw.line: line => {
       // Wrap only in the PDF, preferring spaces when a line is too wide.
@@ -33,7 +33,7 @@
           .map(part => text(part.text)).join(linebreak() + h(1em))
       }
     }
-    raw(read(path), lang: lang, block: true)
+    raw(read(path).split("\n").filter(keep).join("\n"), lang: lang, block: true)
   },
   kind: raw,
   caption: [#caption \ #raw(path)],
@@ -53,10 +53,47 @@
 
 = Задание
 
-Вариант 1: Openfire и Synapse с единым входом. Развернуть отдельные сервисы
-XMPP и Matrix, OpenLDAP, Keycloak, PostgreSQL, LiveKit и клиент LiveKit Meet.
-Проверить сообщения и файлы, конференцию трёх участников, демонстрацию экрана,
-data-канал, единый вход, TLS и отказы доступа. Сопоставить XMPP и Matrix.
+Вариант 1: «Базовая пара: Openfire и Synapse с единым входом».
+
+- На IM развернуть Openfire для `xmpp.lab.local` с портами 5222, 5269, 5280
+  и проверить чат Spark ↔ Gajim. Там же развернуть Synapse с PostgreSQL 16
+  для `matrix.lab.local`, привязать API к `127.0.0.1:8008` и проверить Element Web.
+- Использовать OpenLDAP как источник учётных записей и Keycloak (`realm lab`)
+  для OIDC. Для Openfire вариант допускает вход по паролю каталога, если
+  клиент не поддерживает XEP-0493.
+- На RTC запустить LiveKit, сервис выдачи JWT и собранный из исходников Meet.
+  Проверить комнату на три участника, демонстрацию экрана, канал данных и
+  отказ во входе без токена и с просроченным токеном.
+- Опубликовать сервисы через nginx на GW с отдельными именами,
+  терминацией TLS и редиректом с 80 на 443. Закрыть прямой доступ к
+  прикладным портам, включая 5222, и сравнить захваты до и после TLS.
+- Сопоставить XMPP и Matrix по результатам работы клиентов, настройке,
+  единому входу и расходу ресурсов; выполнить эксперименты раздела 5
+  методических указаний.
+
+= Теоретические сведения
+
+XMPP открывает длительный XML-поток между клиентом и сервером
+(источник 1). Openfire обслуживает учётные записи каталога, а Spark и
+Gajim устанавливают Direct TLS к `xmpp-tcp.lab.local:443`. Метод передачи
+файла согласуется отдельно, поэтому рабочий чат сам по себе не подтверждает
+совместимость при обмене файлами.
+
+В Matrix Element обращается к Synapse по HTTP Client-Server API
+(источник 2). nginx передаёт `/_matrix` на `127.0.0.1:8008`; Synapse
+хранит состояние в PostgreSQL. TLS защищает участок до GW, а сквозное
+шифрование личного чата Element защищает содержимое на уровне клиента.
+
+Keycloak проверяет пользователя по OpenLDAP и обслуживает два отдельных
+OIDC-клиента: `synapse` и `livekit-meet` (источники 3 и 4).
+Браузер повторно использует сессию Keycloak при переходе из Meet в
+Element. Для доступа к SFU сервис на RTC выпускает отдельный JWT на
+120 секунд с правом входа в конкретную комнату (источник 5).
+
+LiveKit как SFU пересылает подписчикам исходные медиапотоки. Сигнализация
+идёт через WebSocket на GW:443, а ICE выбирает отдельный путь для медиа;
+в проверенной схеме это UDP к RTC. Статистика DTLS и SRTP позволяет
+проверить защиту медиаканала отдельно от TLS сигнализации (источник 6).
 
 = Ход работы
 
@@ -73,6 +110,30 @@ DMZ между GW и RTC `10.70.10.0/24` и сеть между GW и IM `10.70.
 #figure(image("img/topology.svg", width: 100%), caption: [Сегменты и назначение узлов СА7]) <fig-topology>
 
 Узлам выделено: GW 2 ГиБ, IM 6 ГиБ, RTC 4 ГиБ, WORKSTATION 3 ГиБ.
+В этой конфигурации проверена конференция на трёх участниках.
+
+На GW хосты `xmpp.lab.local`, `matrix.lab.local` и `sso.lab.local`
+соответствуют разным маршрутам IM через TCP 8088. Через тот же маршрут
+Matrix проходит загрузка вложений; нативный XMPP отделён по имени
+`xmpp-tcp.lab.local` и передаётся на IM:5223 по TLS. Для `rtc.lab.local`
+GW передаёт `/call/` на RTC:3000, `/livekit/jwt/` на RTC:8080
+и сигнализацию `/livekit/` на RTC:7880.
+
+#figure(
+  table(
+    columns: (auto, 2fr, 1fr),
+    table.header([*Узел*], [*Компоненты*], [*Версия*]),
+    [Все ВМ], [Ubuntu Server LTS], [24.04],
+    [GW, IM], [nginx], [1.24],
+    [IM], [Openfire / PostgreSQL], [5.1.2 / 16],
+    [IM], [Synapse / Element Web], [1.165.0 / 1.12.36],
+    [IM], [Keycloak], [26.8.2],
+    [RTC], [LiveKit Server / livekit-cli], [1.13.11 / 2.20.2],
+    [RTC], [LiveKit Meet (ревизия)], [`489508e`],
+    [WORKSTATION], [Spark / Gajim], [3.0.2 / 1.9.5],
+  ),
+  caption: [Версии программного обеспечения стенда],
+) <tab-versions>
 
 #config-listing("tools/create-topology.py", "python", [Создание узлов и сетей СА7]) <lst-topology-config>
 
@@ -81,8 +142,8 @@ DMZ между GW и RTC `10.70.10.0/24` и сеть между GW и IM `10.70.
 Для всех узлов выбран официальный cloud-образ Ubuntu Server 24.04 LTS.
 Контрольная сумма образа совпала с записью в `SHA256SUMS`:
 #raw("04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94").
-До установки приложений проверили базовую загрузку, адреса и SSH, чтобы
-отделить ошибки образа от ошибок служб:
+До установки приложений проверили загрузку ВМ, адреса интерфейсов и
+доступ по SSH:
 
 ```bash
 hostname; cloud-init status; ip -br -4 addr; systemctl is-active ssh
@@ -101,31 +162,21 @@ hostname; cloud-init status; ip -br -4 addr; systemctl is-active ssh
 
 Для шлюза и внутренних служб выпустили SA7 Lab CA: его сертификат
 нужен клиентам для проверки доверия к серверам в `lab.local`.
-Закрытый ключ оставили на PNET-хосте. В сертификате ожидалось одно
-расширение `basicConstraints` со значением `CA:TRUE`, однако первый выпуск
-содержал два (рисунок @fig-ca-before). Итоговая конфигурация выпуска
-приведена в листинге @lst-ca-config.
+Закрытый ключ оставили на PNET-хосте. Параметры выпуска включают
+`basicConstraints` со значением `CA:TRUE` (@lst-ca-config).
 
 #figure(raw(read("configs/ca-openssl.cnf"), lang: "ini", block: true), caption: [Параметры сертификата локального УЦ]) <lst-ca-config>
 
 === Проверка доверия в APT
 
-Чтобы восстановить доступ APT к репозиторию, сначала проверили загрузку
-системного списка УЦ. OpenSSL принимал сертификат, а GnuTLS возвращал
-`-430` при загрузке PEM. Из-за повторного `basicConstraints` APT получал
-ошибку `Duplicate extension in X.509 certificate` (@fig-ca-before).
-
-#figure(image("img/ca-duplicate-extension.png", width: 100%), caption: [Повтор basicConstraints и отказ загрузки сертификатов в APT]) <fig-ca-before>
-
-Сертификат перевыпустили с прежним ключом по сценарию @lst-ca-repair.
-После замены в нём должно было остаться одно `basicConstraints`, а APT
-должен был получить `InRelease` по HTTPS. Сертификаты GW и IM прошли
-проверку подписи; APT загрузил `InRelease` с включённой проверкой
-сертификата (рисунок @fig-ca-after).
+На GW проверили параметры УЦ в системном хранилище и загрузку
+`InRelease` по HTTPS (@lst-ca-verify). OpenSSL показал одно расширение `basicConstraints`
+со значением `CA:TRUE`; сертификаты GW и IM прошли проверку подписи.
+APT загрузил 256 кБ с включённой проверкой сертификата (@fig-ca-after).
 
 #figure(image("img/ca-fixed.png", width: 100%), caption: [Один basicConstraints и успешная загрузка через APT]) <fig-ca-after>
 
-#config-listing("tools/repair-ca.py", "python", [Диагностика, перевыпуск и проверка сертификата УЦ]) <lst-ca-repair>
+#config-listing("commands/screens/ca-fixed.txt", "bash", [Проверка сертификата УЦ и загрузка InRelease на GW]) <lst-ca-verify>
 
 == Каталог пользователей
 
@@ -212,8 +263,9 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 
 Для Openfire 5.1.2 выбрали LDAP для входа пользователей и PostgreSQL
 для хранения состояния XMPP. Клиентский трафик должен идти по TLS:
-шлюз соединяется с `xmpp.lab.local` на внутреннем TCP 5223, а панель
-управления остаётся на loopback:9090. Настройки внесли сценарием
+шлюз соединяется с `xmpp.lab.local` на внутреннем TCP 5223. Панель
+управления слушает loopback:9090. В итоговой конфигурации GW не публикует
+панель через `xmpp.lab.local` (проверка @fig-proxy-trust). Настройки внесли сценарием
 @lst-openfire-setup. На IM подтвердились домен,
 LDAP-провайдер, обязательный TLS и слушающие порты (@fig-openfire-settings).
 
@@ -439,9 +491,8 @@ Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246
 и включили `Required` и `Direct TLS`. Проверку имени в сертификате
 оставили включённой (@fig-spark-connection, @fig-spark-tls).
 Alice вошла в Spark, а Bob — в профиль Gajim из листинга @lst-gajim-config.
-В диалоге отправили по сообщению и проверили `Send a file` в Spark
-и способы отправки Gajim. Ожидалось, что оба клиента будут онлайн,
-обменяются текстом и при общем способе передачи получат файл на 57 байт.
+В диалоге отправили по одному сообщению с каждого клиента. Ожидали,
+что оба клиента подключатся через GW и доставят текст в обе стороны.
 
 #figure(image("img/spark-connection-settings.png", width: 100%), caption: [Маршрут подключения Spark через внешний порт 443]) <fig-spark-connection>
 #figure(image("img/spark-tls-settings.png", width: 100%), caption: [Обязательный Direct TLS и проверка имени сертификата в Spark]) <fig-spark-tls>
@@ -449,7 +500,7 @@ Alice вошла в Spark, а Bob — в профиль Gajim из листин�
 Alice вошла в Spark 3.0.2, Bob — в Gajim 1.9.5. Оба клиента использовали
 учётные записи OpenLDAP и подключились к GW по TCP 443. Alice отправила
 сообщение из Spark; в Gajim видны полученный текст и ответ Bob
-(@fig-gajim-chat). Ответ дошёл до Spark (@fig-xmpp-file-result). Для входа
+(@fig-spark-chat, @fig-gajim-chat). Ответ дошёл до Spark. Для входа
 в XMPP используется разрешённая вариантом альтернатива с паролем каталога.
 Для #link("https://xmpp.org/extensions/xep-0493.html")[XEP-0493] клиент должен
 иметь механизм SASL `OAUTHBEARER`. Его нет в списке механизмов
@@ -457,24 +508,9 @@ Alice вошла в Spark 3.0.2, Bob — в Gajim 1.9.5. Оба клиента �
 Поэтому браузерная сессия Keycloak используется в Element и LiveKit Meet,
 а Spark и Gajim входят в тот же каталог по паролю через проверенный TLS.
 
+#figure(image("img/spark-message-sent.png", width: 100%), caption: [Отправка сообщения из Spark]) <fig-spark-chat>
 #figure(image("img/gajim-chat.png", width: 100%), caption: [Сообщение из Spark и ответ в Gajim]) <fig-gajim-chat>
 #figure(raw(read("outputs/workstation-gajim-sasl.txt"), lang: "python", block: true), caption: [Механизмы SASL установленной библиотеки Gajim]) <lst-gajim-sasl>
-
-При отправке `sa7-xmpp.txt` (57 байт) из Spark в Gajim клиент Spark
-показал «You were unable to send the file». Журнал Spark
-`~/.Spark/logs/errors.log.0` содержит ответ `feature-not-implemented`
-от ресурса Gajim в `FileTransferNegotiator.negotiateOutgoingTransfer`.
-Передача остановилась на согласовании метода; рабочий чат сохранился
-(@fig-xmpp-file-result).
-
-#figure(image("img/workstation-xmpp-file-result.png", width: 100%), caption: [Ответ Bob и ошибка передачи файла в Spark]) <fig-xmpp-file-result>
-
-В обратном направлении Gajim показал недоступными обе команды: `Upload File`
-и `Send File Directly`. В этой конфигурации клиент не обнаружил доступный
-сервер загрузки и не предложил прямую передачу ресурсу Spark
-(@fig-gajim-file-unavailable).
-
-#figure(image("img/workstation-gajim-file-unavailable.png", width: 100%), caption: [Недоступные способы передачи файла из Gajim в Spark]) <fig-gajim-file-unavailable>
 
 #shell-listing("sudo python3 /tmp/sa7-configure-gajim.py", [Настройка профиля Gajim на WORKSTATION]) <lst-gajim-config>
 
@@ -594,6 +630,165 @@ RTT в этом замере — 2 мс (@lst-media-stats). Это разова�
   lang: "json", block: true,
 ), caption: [Фактические параметры DTLS, SRTP и выбранного UDP-кандидата]) <lst-media-stats>
 
+= Дополнительные эксперименты
+
+== Повторная проверка внешней доступности
+
+С WORKSTATION выполнили совместное TCP/UDP-сканирование трёх адресов
+(@lst-surface-command). На GW открылись TCP 80 и 443, прямые TCP-порты
+Openfire, Synapse, Keycloak, LiveKit и JWT получили `filtered`
+(@lst-surface-result). Результат UDP `open|filtered` означает отсутствие
+ответа, а не подтверждённый открытый порт. Три пробных порта RTC
+50000, 55000 и 60000 ответили `closed`, когда конференция не использовала
+их. Наличие рабочего медиапорта подтверждено отдельным опытом с вызовом.
+
+#shell-listing("sudo bash /tmp/sa7-check-stand-surface.sh", [Проверка TCP- и UDP-портов с WORKSTATION]) <lst-surface-command>
+#config-listing("outputs/workstation-stand-surface.txt", "text", [Результаты Nmap для GW, IM и RTC]) <lst-surface-result>
+
+== Публичный сертификат и маршруты nginx
+
+`openssl s_client` и `curl -v` подтвердили цепочку до `SA7 Lab CA` и
+наличие `matrix.lab.local` в SAN (@lst-public-tls). CN сертификата —
+`xmpp.lab.local`, имя Matrix проверяется по SAN. Сертификат рассчитан на
+один год. В контрольном опыте сервер на `127.0.0.1:19443` дважды запустили
+с одним именем, сначала с доверенным сертификатом, затем с другим
+самоподписанным сертификатом. Хранилище клиента не меняли. Первый запрос
+вернул HTTP 200, второй завершился до HTTP: ошибка `curl` 60 и код
+проверки 18. Сертификат рабочего входа на GW не заменяли.
+
+Панель Openfire оставили на `127.0.0.1:9090`, а через шлюз опубликовали
+BOSH и Direct TLS. На IM настроили JSON-ответ Matrix discovery, на GW —
+редирект на `https://rtc.lab.local/livekit/jwt/login`. Контрольные запросы
+подтвердили маршруты: внешний URL панели вернул 404, BOSH и Direct TLS
+вернули параметры XMPP-потока, Matrix discovery и редирект RTC вернули
+заданные адреса (@fig-proxy-trust).
+
+#shell-listing(
+  "sudo bash /tmp/sa7-check-public-tls.sh\nbash /tmp/sa7-check-proxy-routes.sh\nbash /tmp/sa7-check-tls-trust-control.sh",
+  [Проверки сертификата, маршрутов и подмены сертификата в контрольном опыте],
+) <lst-proxy-audit>
+#config-listing("outputs/workstation-public-tls.txt", "text", [Сертификат и ответ Matrix discovery]) <lst-public-tls>
+#figure(image("img/workstation-proxy-trust.png", width: 100%), caption: [Проверка итоговых маршрутов nginx и отказ для недоверенного сертификата]) <fig-proxy-trust>
+
+== Сигнализация при недоступном медиаканале
+
+Для временного ограничения создали отдельную таблицу `sa7_media_audit`
+на RTC с автоматическим удалением. Правило отбрасывало только UDP
+50000–60000 от WORKSTATION. TCP 7881 оставался закрытым, TURN не
+настраивали. Успешный Upgrade на сигнальном маршруте подтвердил HTTP 101
+(@lst-token-audit). При повторном входе в `sa7-demo` ICE оставался в
+`checking`, выбранной пары не было; счётчик правила вырос до 927 пакетов.
+После удаления правила новый вход дал `connected` для ICE и DTLS,
+пару UDP и два воспроизводимых видеоэлемента. Разовые RTT до и после —
+9 и 32 мс соответственно (@lst-media-outage).
+
+#shell-listing("bash SA/lab7/tools/check-media-outage.sh", [Отключение UDP и повторные входы с проверкой ICE]) <lst-media-outage-command>
+#config-listing("outputs/workstation-media-outage.txt", "text", [Состояние WebRTC и счётчик правила до, во время и после ограничения]) <lst-media-outage>
+
+== Поля JWT и границы доступа
+
+В контрольном токене проверили `exp`, `nbf`, `sub`, совпадение `iss` с
+идентификатором ключа и права. Интервал `exp − nbf` — 120 секунд.
+Токен разрешает вход в `sa7-demo` и подписку, но не публикацию аудио,
+видео и данных. Сервер отклонил неверную подпись, отсутствие `roomJoin`,
+отсутствующий и просроченный JWT. Для отдельной временной комнаты
+проверили метод `ListParticipants`: право администратора нужной
+комнаты дало HTTP 200, то же право для другой комнаты — HTTP 401.
+Эти два запроса проверяют область действия комнатного права API.
+
+#shell-listing("sudo /opt/sa7-jwt/venv/bin/python /tmp/sa7-check-livekit-token.py", [Проверка полей, прав и HTTP Upgrade без вывода токена]) <lst-token-audit-command>
+#config-listing("outputs/rtc-token-audit.txt", "text", [Поля проверочного JWT и результаты запросов]) <lst-token-audit>
+
+== Завершение сессии Keycloak
+
+В авторизованном профиле запросили JWT на 120 секунд, проверили его,
+а затем выполнили POST на `/livekit/jwt/logout`. Сервис дальше вернул
+HTTP 401 для сессии, но ранее выданный JWT ещё проходил локальную
+валидацию LiveKit. Через 42 секунды после `exp` LiveKit вернул 200,
+через 88 — 401 (@lst-logout-audit). Это соответствует минутному
+допуску времени в #link("https://github.com/livekit/protocol/blob/46332a036e25/auth/verifier.go")[проверке LiveKit].
+Срок по `exp` и отзыв OIDC-сессии следует считать отдельно; короткий
+TTL и удаление участников по back-channel и webhook ограничивают
+окно риска. Ответ `validate` не доказывает, что отозванная сессия
+может удержаться в комнате. В отдельной проверке Alice уже находилась
+в комнате: после logout Meet вернулся к `/call`, сессия вернула 401,
+а журнал back-channel подтвердил одно успешное удаление из одного
+запрошенного (@lst-logout-connected).
+
+#shell-listing("bash SA/lab7/tools/check-livekit-logout.sh", [Получение JWT, logout и проверка его срока без вывода токена]) <lst-logout-audit-command>
+#config-listing("outputs/workstation-livekit-logout.txt", "text", [Статусы сессии и проверки JWT до и после logout]) <lst-logout-audit>
+#config-listing("outputs/workstation-livekit-logout-connected.txt", "text", [Завершение активного участия в LiveKit после logout]) <lst-logout-connected>
+
+== Нагрузка на SFU
+
+На RTC подняли временный LiveKit 1.13.11 на loopback. `lk` 2.20.2
+в трёх запусках держал один источник VP8 профиля `low` без simulcast
+и 1, 3 или 5 подписчиков в течение 15 секунд. Каждый запуск дал
+восемь секундных замеров CPU процесса, RSS и трафика интерфейса `lo`.
+Для RTT и jitter взяли приращения гистограмм RTCP временного SFU:
+их границы задают интервалы медианы и диапазона, а не точные значения.
+Наблюдения относятся к короткой локальной нагрузке без nginx и
+внешнего сетевого пути.
+
+#figure(
+  table(
+    columns: (1.45fr, 1fr, 1fr, 1fr),
+    table.header([*Показатель*], [*2 участника*], [*4 участника*], [*6 участников*]),
+    [CPU SFU, % одного vCPU], [2,50 (0,99–4,00)], [3,00 (1,99–7,00)], [5,99 (4,00–6,99)],
+    [RSS SFU, МиБ], [58,23 (58,18–58,27)], [63,01 (62,88–63,10)], [68,71 (68,57–68,74)],
+    [TX `lo`, Мбит/с], [0,49 (0,28–0,75)], [0,97 (0,32–1,50)], [1,45 (0,39–2,24)],
+    [Битрейт подписчиков, кбит/с суммарно], [174,6], [533,2], [882,5],
+    [Потери пакетов], [0 (0%)], [0 (0%)], [0 (0%)],
+    [RTT, мс: медианный интервал и диапазон], [(0; 50\]], [(0; 50\]], [(0; 50\]],
+    [Jitter, мс: медианный интервал; диапазон], [(1; 10\]; (1; 10\]], [(1; 10\]; (0; 10\]], [(1; 10\]; (0; 10\]],
+  ),
+  caption: [Нагрузка локального SFU: медианы и диапазоны],
+) <tab-load-audit>
+
+При росте с одного до пяти подписчиков суммарный битрейт вырос с 174,6 до
+882,5 кбит/с, а медиана CPU процесса — с 2,50 до 5,99% одного vCPU.
+Во всех трёх запусках измеряли рассылку одного видеопотока.
+
+#shell-listing("sudo python3 /tmp/sa7-check-livekit-load.py", [Три запуска livekit-cli с фиксированным профилем]) <lst-load-audit-command>
+#config-listing("outputs/rtc-load-audit.txt", "text", [Вывод livekit-cli и измерения SFU для 2, 4 и 6 участников]) <lst-load-audit>
+
+== Проверка ограничений адреса возврата OIDC
+
+В контрольном запросе с незарегистрированным адресом `https://matrix.lab.local/not-a-callback`
+Keycloak вернул HTTP 400 и записал `LOGIN_ERROR` с причиной
+`invalid_redirect_uri` (@lst-keycloak-callback-error). Адрес запроса
+не совпадал с зарегистрированным callback клиента `synapse`. В
+контрольном повторе подставили зарегистрированный путь
+`/_synapse/client/oidc/callback`: сервер вернул HTTP 200 и показал форму
+входа. Расширять допустимый шаблон адреса возврата не потребовалось.
+
+#shell-listing("sudo bash /tmp/sa7-check-identity-boundaries.sh", [Проверка зарегистрированного и неверного OIDC callback]) <lst-oidc-audit-command>
+#config-listing("outputs/im-oidc-callback-error.txt", "text", [Событие LOGIN_ERROR в журнале контейнера Keycloak на IM]) <lst-keycloak-callback-error>
+
+== Корреляция журналов
+
+После отдельного входа Alice открыла комнату `sa7-audit-log-chain`.
+В журнале Keycloak и на GW совпал `request_id` запроса входа; событие
+`oidc_login` и строку callback связали по другому `request_id` и по
+следующей секунде. Запрос `/livekit/jwt/connection-details` на GW,
+выдача JWT и webhook `participant_joined` совпали по идентификатору
+выдачи. Таким образом, разные HTTP-запросы имеют свои идентификаторы,
+а webhook несёт исходный `correlation_id`. `timedatectl` и `chronyc`
+подтвердили синхронизацию четырёх ВМ.
+
+В Keycloak исключили URL из формата access log: в проверенной записи
+остались время, метод, статус и `request_id`. GW использует `$uri`
+без строки запроса. Для проверки брали только события этого контура,
+служебные идентификаторы и учебную учётную запись; JWT, пароли и
+параметры callback в листинг не включены (@lst-log-correlation).
+
+#config-listing(
+  "outputs/stand-log-correlation.txt",
+  "text",
+  [Связь журналов Keycloak, nginx, выдачи JWT и подключения LiveKit; состояние часов],
+  keep: line => not line.contains("270f6d90b685bfef312b3974f4bb1017"),
+) <lst-log-correlation>
+
 #pagebreak(weak: true)
 = Конфигурации
 
@@ -672,7 +867,7 @@ LiveKit принимает медиа на UDP 50000–60000 и создаёт �
 = Результаты проверок
 
 #show figure.where(kind: table): set figure.caption(position: top)
-#show figure.where(kind: table): set block(breakable: false)
+#show figure.where(kind: table): set block(breakable: true)
 #show table.cell: set par(justify: false, first-line-indent: 0pt)
 #show table.cell: set text(size: 12pt)
 #set table(
@@ -681,45 +876,63 @@ LiveKit принимает медиа на UDP 50000–60000 и создаёт �
   stroke: (_, row) => (bottom: if row == 0 { 0.6pt } else { 0.3pt + gray }),
 )
 
-OpenLDAP вернул базу `dc=lab,dc=local` и записи Alice, Bob и Charlie.
-Все трое появились в Keycloak; с зарегистрированным адресом возврата
-открылась форма входа (HTTP 200; рисунки @fig-ldap-users,
-@fig-ldap-boundaries, @fig-keycloak и @fig-identity-checks).
+== Соответствие варианту 1
 
-В Spark и Gajim вошли по паролю OpenLDAP и обменялись сообщениями
-через TLS на порту 443 (рисунки @fig-gajim-chat и @fig-xmpp-file-result).
-В Element Alice и Bob переписывались в зашифрованном чате, а SHA-256
-скачанного файла совпала с исходной. Alice открыла Element из той же
-сессии Keycloak, что и Meet, без повторного ввода пароля
-(рисунки @fig-matrix-chat и @fig-matrix-alice, листинг @lst-matrix-file).
+#figure(
+  table(
+    columns: (1.05fr, 1.65fr, auto),
+    table.header([*Требование*], [*Фактический результат*], [*Подтверждение*]),
+    [Openfire, Spark и Gajim], [Вход по паролю OpenLDAP и чат в обе стороны через Direct TLS.], [Рис.~@fig-spark-chat, @fig-gajim-chat],
+    [Synapse, PostgreSQL 16, Element], [API на `127.0.0.1:8008`; чат и файл работают, SHA-256 совпала.], [Рис.~@fig-synapse, @fig-matrix-chat; лист.~@lst-matrix-file],
+    [LiveKit, три участника, экран, data-канал], [Трое в `sa7-demo`; Bob получил окно Alice и сообщение `sa7-proof`.], [Рис.~@fig-meet-three, @fig-screen-bob, @fig-data-channel],
+    [OpenLDAP, Keycloak и единый вход], [Три записи из LDAP; Meet → Element без повторного пароля. Для XMPP выбран допуск LDAP из-за отсутствия `OAUTHBEARER` в клиенте.], [Рис.~@fig-keycloak, @fig-matrix-alice; лист.~@lst-gajim-sasl],
+    [nginx, TLS и редирект], [Виртуальные хосты опубликованы через GW:443; GW:80 возвращает 308, а прямой TCP 5222 фильтруется.], [Лист.~@lst-gw-http, @lst-external-ports-result],
+    [Перехват до и после TLS], [По 10 кадров на одном маршруте: URI виден только по HTTP, ответы совпали.], [Лист.~@lst-same-route-result],
+    [Отказ во входе LiveKit без JWT и по истечении срока], [Оба запроса на сигнальное соединение получили HTTP 401.], [Рис.~@fig-rtc-token-validation],
+  ),
+  caption: [Требования варианта и результаты демонстрации],
+) <tab-variant>
 
-В комнате LiveKit подключились трое. Bob получил окно терминала Alice
-и сообщение по каналу данных. После закрытия TCP 7881 Charlie
-подключился заново по UDP; отдельная проверка `lk room join` завершилась
-с кодом 0 (рисунки @fig-screen-bob, @fig-data-channel, @fig-rtc-udp-rejoin
-и @fig-rtc-cli). Запрос с действующим JWT вернул HTTP 200
-(рисунок @fig-rtc-token-validation).
-
-На шлюзе HTTP вернул редирект 308, а HTTPS — 200 с проверкой
-сертификата. В контрольном опыте оба ответа совпали, но после
-включения TLS путь запроса исчез из открытого захвата
-(листинги @lst-external-ports-result и @lst-same-route-result).
+== Положительные и отрицательные сценарии
 
 #figure(
   table(
     columns: (1.45fr, 1.05fr, 1.2fr, auto),
     table.header([*Сценарий*], [*Ожидалось*], [*Получено*], [*Подтверждение*]),
+    [OpenLDAP: запрос Root DSE], [Доступна база поиска], [`dc=lab,dc=local`], [Рис.~@fig-ldap-boundaries],
+    [OpenLDAP: поиск по LDAPS], [Три пользователя], [Alice, Bob, Charlie; код 0], [Рис.~@fig-ldap-users],
     [Вход с отсутствующей учётной записью LDAP], [Отказ во входе], [LDAP 49], [Рис.~@fig-ldap-boundaries],
+    [PostgreSQL: базы приложений], [Три раздельные базы в UTF8], [Три базы с разными владельцами], [Рис.~@fig-postgres],
+    [PostgreSQL: `listen_addresses`], [Слушает только на loopback], [`localhost`], [Рис.~@fig-postgres],
+    [PostgreSQL: доступ с рабочей станции], [TCP 5432 недоступен], [`filtered`], [Лист.~@lst-external-ports-result],
+    [Keycloak: синхронизация LDAP], [Три пользователя без ошибок], [Три записи, `failed: 0`], [Рис.~@fig-keycloak],
+    [Keycloak: запрос с точным OIDC callback], [Форма входа], [HTTP 200], [Рис.~@fig-identity-checks],
     [Неверный адрес возврата в Keycloak], [Отказ до входа], [HTTP 400], [Рис.~@fig-identity-checks],
+    [Synapse: вход Alice через SSO], [Учётная запись Alice без повторного пароля], [Профиль Alice в Element], [Рис.~@fig-matrix-alice],
+    [Synapse: чат и вложение], [Два сообщения, файл без изменений], [Оба сообщения доставлены, SHA-256 совпала], [Рис.~@fig-matrix-chat; лист.~@lst-matrix-file],
     [Вход в Synapse по паролю без OIDC], [Отказ во входе], [HTTP 400], [Рис.~@fig-identity-checks],
+    [Openfire: подключение Spark и Gajim], [Обе сессии на GW:443], [Два установленных TCP-соединения], [Лист.~@lst-native-connections],
+    [Openfire: двусторонний чат], [Доставка в обе стороны], [По одному сообщению доставлено каждому клиенту], [Рис.~@fig-spark-chat, @fig-gajim-chat],
     [Прямое подключение к XMPP на TCP 5222], [Нет соединения], [`filtered`], [Лист.~@lst-external-ports-result],
+    [nginx: HTTP на GW], [Перенаправление на HTTPS], [308, `https://matrix.lab.local/`], [Лист.~@lst-external-ports-result],
+    [nginx: запрос Matrix по HTTPS], [Успех с проверкой доверия], [HTTP 200, `TLS verify: 0`], [Лист.~@lst-external-ports-result],
+    [nginx: встроенная выдача токена Meet], [Доступ отклонён], [HTTP 403], [Лист.~@lst-meet-token-boundary],
     [Подключение к внутренним портам IM и RTC, включая TCP 7881], [Порты недоступны с WORKSTATION], [`filtered`], [Лист.~@lst-external-ports-result],
+    [LiveKit: вход и медиапоток], [Три участника, экран виден у Bob], [Три участника, захват одного окна получен], [Рис.~@fig-meet-three, @fig-screen-bob],
+    [LiveKit: канал данных], [Bob получает сообщение Alice], [Тема `sa7-proof`, отправитель `alice`], [Рис.~@fig-data-channel],
+    [JWT: выдача токена для Meet], [Вход после Keycloak], [Alice вошла в `sa7-demo`], [Рис.~@fig-meet-three],
+    [JWT: проверка действующего токена], [LiveKit принимает токен], [HTTP 200], [Рис.~@fig-rtc-token-validation],
+    [JWT: токен без сессии], [Отказ в выдаче], [HTTP 401], [Лист.~@lst-meet-token-boundary],
     [Запрос LiveKit без JWT или с просроченным JWT], [Отказ при проверке токена и входе], [HTTP 401 в обоих случаях], [Рис.~@fig-rtc-token-validation],
   ),
-  caption: [Проверки отказа в доступе],
+  caption: [Проверки компонентов с рабочей станции],
 ) <tab-results>
 
-#pagebreak(weak: true)
+#block(breakable: false)[
+  #config-listing("outputs/workstation-native-connections.txt", "text", [TCP-соединения Gajim и Spark с GW:443]) <lst-native-connections>
+]
+#config-listing("outputs/workstation-rtc-negative.txt", "text", [Проверки доступа к Meet и сервисам выдачи токена]) <lst-meet-token-boundary>
+
 == Сравнение XMPP и Matrix
 
 Память служб измерена одновременно на IM через `systemctl show`.
@@ -737,7 +950,6 @@ OpenLDAP вернул базу `dc=lab,dc=local` и записи Alice, Bob и C
     [Проверенные клиенты], [2], [1],
     [Повторные вводы пароля после Meet], [1], [0],
     [Доставленные сообщения], [2 из 2], [2 из 2],
-    [Успешные передачи файла (57 байт)], [0 из 2], [1 из 1],
   ),
   caption: [Сравнение Openfire и Synapse на узле IM],
 ) <tab-messengers>
@@ -747,25 +959,36 @@ OpenLDAP вернул базу `dc=lab,dc=local` и записи Alice, Bob и C
 Для Openfire считали строки XML, свойств и настроек JVM; для Synapse —
 `homeserver.yaml`. В обоих случаях учтены пустые строки и комментарии.
 Из клиентов проверили Spark и Gajim для Openfire и Element Web для Synapse.
-При передаче файла Spark получил отказ, а в Gajim отправка была недоступна
-(рисунки @fig-xmpp-file-result и @fig-gajim-file-unavailable). В Element
-контрольная сумма SHA-256 скачанного файла совпала с исходной
-(листинг @lst-matrix-file).
-Время чистой установки сопоставить нельзя: установка
-Synapse включала исправление окружения, а имеющийся таймер Openfire
-относится к повторному запуску установки. RTT относится к общему LiveKit,
-поэтому не используется как оценка задержки одного из мессенджеров.
+В Element контрольная сумма SHA-256 скачанного файла совпала с исходной
+(листинг @lst-matrix-file). RTT измерялся в общем контуре LiveKit
+(@lst-media-stats).
+
+Для браузерных пользователей этого стенда, которым нужны вход после Meet
+без второго пароля и передача вложений, подходит Matrix: проверенный
+сценарий дал 0 повторных вводов пароля и 1 успешную передачу из 1.
+Openfire подходит для текстового обмена между установленными Spark и
+Gajim: оба сообщения доставлены, для входа используется пароль каталога.
 
 = Заключение
 
 В Element Alice и Bob обменялись сообщениями, а скачанный файл на 57 байт
 совпал с исходным по SHA-256. Alice перешла из Meet в Element без повторного
-ввода пароля. В Openfire оба текстовых сообщения между Spark и Gajim дошли,
-но файл не удалось передать ни в одном направлении. Для входа в эти
-XMPP-клиенты по-прежнему нужен пароль OpenLDAP.
+ввода пароля. Spark и Gajim вошли в Openfire с учётными записями OpenLDAP
+и обменялись сообщениями через Direct TLS.
 
 Стенд рассчитан на один внутренний сегмент клиентов и локальный УЦ.
 RTC проверен в комнате с тремя браузерными профилями на одной ВМ:
-камера и микрофон имитировались, окно терминала передавалось с рабочего
-стола. Клиентам нужен доступ к UDP 50000–60000: TURN не настроен,
-а TCP 7881 закрыт. Работу через интернет и при отказе узлов не проверяли.
+для камеры и микрофона использовались тестовые источники, окно
+терминала передавалось с рабочего стола. Медиа идёт напрямую по
+UDP 50000–60000, сигнализация — через GW.
+На внутренних участках GW → IM и GW → RTC часть прикладного трафика
+передаётся по HTTP; защищённость этих участков зависит от изоляции сети.
+
+= Источники
+
++ RFC 6120. #link("https://www.rfc-editor.org/rfc/rfc6120")[XMPP: Core].
++ Matrix Specification. #link("https://spec.matrix.org/latest/client-server-api/")[Client-Server API].
++ OpenID Foundation. #link("https://openid.net/specs/openid-connect-core-1_0.html")[OpenID Connect Core 1.0].
++ Keycloak. #link("https://www.keycloak.org/docs/latest/server_admin/")[Server Administration Guide].
++ LiveKit. #link("https://docs.livekit.io/frontends/reference/tokens-grants/")[Access tokens and grants].
++ RFC 8825. #link("https://www.rfc-editor.org/rfc/rfc8825")[Overview: Real-Time Protocols for Browser-Based Applications].

@@ -63,8 +63,12 @@ async def room_create(room):
  finally:await lk.aclose()
 async def kick(room,identity):
  lk=client()
- try:await lk.room.remove_participant(api.RoomParticipantIdentity(room=room,identity=identity))
- except Exception:event('remove_participant_failed',room=room,identity=identity)
+ try:
+  await lk.room.remove_participant(api.RoomParticipantIdentity(room=room,identity=identity))
+  return True
+ except Exception:
+  event('remove_participant_failed',room=room,identity=identity)
+  return False
  finally:await lk.aclose()
 @app.get('/livekit/jwt/login')
 def login():
@@ -126,8 +130,8 @@ def backchannel():
   rows=c.execute('SELECT DISTINCT room,identity FROM grants WHERE kcsid=?',(sid,)).fetchall()
   for sessid,data in c.execute('SELECT sid,data FROM sessions').fetchall():
    if json.loads(data).get('kc_sid')==sid:c.execute('DELETE FROM sessions WHERE sid=?',(sessid,))
- for room,identity in rows:asyncio.run(kick(room,identity))
- event('backchannel_logout',removed_participants=len(rows));return '',200
+ removed=sum(asyncio.run(kick(room,identity)) for room,identity in rows)
+ event('backchannel_logout',attempted_removals=len(rows),removed_participants=removed);return '',200
 @app.post('/livekit/jwt/webhook')
 def webhook():
  try:
@@ -140,7 +144,8 @@ def webhook():
    grant=c.execute('SELECT kcsid,room,identity FROM grants WHERE rid=?',(rid,)).fetchone()
    revoked=grant and c.execute('SELECT 1 FROM revoked WHERE sid=? AND expires>?',(grant[0],time.time())).fetchone()
   if not grant or revoked:
-   asyncio.run(kick(ev.room.name,ev.participant.identity));event('revoked_join_removed',correlation_id=rid)
+   removed=asyncio.run(kick(ev.room.name,ev.participant.identity))
+   event('revoked_join_removed' if removed else 'revoked_join_removal_failed',correlation_id=rid)
   else:event('participant_joined',identity=ev.participant.identity,room=ev.room.name,correlation_id=rid)
  return '',200
 @app.errorhandler(Exception)

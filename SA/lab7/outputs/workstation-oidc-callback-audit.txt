@@ -1,0 +1,7 @@
+/tmp/sa7-check-identity-boundaries.sh: OK
+Synapse login flows: ["m.login.sso","m.login.token","m.login.application_service"]
+Synapse local password: HTTP 400, M_UNKNOWN
+Keycloak /_synapse/client/oidc/callback: HTTP 200
+  Login form returned
+Keycloak /not-a-callback: HTTP 400
+  Invalid parameter: redirect_uri

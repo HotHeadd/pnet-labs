@@ -1,0 +1,1 @@
+2026-12-10 15:02:55,217 WARN  [org.keycloak.events] (executor-thread-4) type="LOGIN_ERROR", realmId="30b0431e-f495-4cd5-8053-7eb7a7e74e18", realmName="lab", clientId="synapse", userId="null", error="invalid_redirect_uri", redirect_uri="https://matrix.lab.local/not-a-callback"

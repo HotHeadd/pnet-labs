@@ -1,0 +1,81 @@
+/tmp/sa7-check-stand-surface.sh: OK
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-10 17:57 MSK
+Nmap scan report for 192.168.15.241
+Host is up (0.0013s latency).
+
+PORT      STATE         SERVICE
+22/tcp    filtered      ssh
+80/tcp    open          http
+443/tcp   open          https
+3000/tcp  filtered      ppp
+5222/tcp  filtered      xmpp-client
+5223/tcp  filtered      hpvirtgrp
+5269/tcp  filtered      xmpp-server
+5280/tcp  filtered      xmpp-bosh
+5432/tcp  filtered      postgresql
+7880/tcp  filtered      pss
+7881/tcp  filtered      unknown
+8008/tcp  filtered      http
+8080/tcp  filtered      http-proxy
+8088/tcp  filtered      radan-http
+9090/tcp  filtered      zeus-admin
+443/udp   open|filtered https
+3478/udp  open|filtered stun
+50000/udp open|filtered unknown
+55000/udp open|filtered unknown
+60000/udp open|filtered unknown
+MAC Address: 50:D7:A0:00:1E:02 (Unknown)
+
+Nmap scan report for 192.168.15.242
+Host is up (0.00085s latency).
+
+PORT      STATE         SERVICE
+22/tcp    filtered      ssh
+80/tcp    filtered      http
+443/tcp   filtered      https
+3000/tcp  filtered      ppp
+5222/tcp  filtered      xmpp-client
+5223/tcp  filtered      hpvirtgrp
+5269/tcp  filtered      xmpp-server
+5280/tcp  filtered      xmpp-bosh
+5432/tcp  filtered      postgresql
+7880/tcp  filtered      pss
+7881/tcp  filtered      unknown
+8008/tcp  filtered      http
+8080/tcp  filtered      http-proxy
+8088/tcp  filtered      radan-http
+9090/tcp  filtered      zeus-admin
+443/udp   open|filtered https
+3478/udp  open|filtered stun
+50000/udp open|filtered unknown
+55000/udp open|filtered unknown
+60000/udp open|filtered unknown
+MAC Address: 50:37:96:00:1F:01 (Unknown)
+
+Nmap scan report for 192.168.15.243
+Host is up (0.0011s latency).
+
+PORT      STATE         SERVICE
+22/tcp    filtered      ssh
+80/tcp    filtered      http
+443/tcp   filtered      https
+3000/tcp  filtered      ppp
+5222/tcp  filtered      xmpp-client
+5223/tcp  filtered      hpvirtgrp
+5269/tcp  filtered      xmpp-server
+5280/tcp  filtered      xmpp-bosh
+5432/tcp  filtered      postgresql
+7880/tcp  filtered      pss
+7881/tcp  filtered      unknown
+8008/tcp  filtered      http
+8080/tcp  filtered      http-proxy
+8088/tcp  filtered      radan-http
+9090/tcp  filtered      zeus-admin
+443/udp   open|filtered https
+3478/udp  open|filtered stun
+50000/udp closed        unknown
+55000/udp closed        unknown
+60000/udp closed        unknown
+MAC Address: 50:F6:85:00:20:01 (Unknown)
+
+Nmap done: 3 IP addresses (3 hosts up) scanned in 3.25 seconds
