@@ -1,0 +1,18 @@
+---
+# NODE-B — узел VPN и целевой хост матрицы доступа (демо-сервис HTTPS)
+wg_role: host
+wg_address: "10.80.1.22/24"
+wg_public_key: "3MP6Niqptvqoh6lCBmevF4GNDUjw96VrsivYgJGbNn4="
+wg_private_key: "{{ vault_wg_private_key_node_b }}"
+wg_ip_forward: false
+wg_firewall_matrix: false
+wg_peers:
+  - name: gw
+    public_key: "S4ovnkzyq6B/RttEBSfelqE9QzV7geYJG6M6dWAWZCQ="
+    allowed_ips:
+      - "10.80.1.0/24"
+    endpoint: "10.80.0.1:51820"
+# Порты демо-сервиса (TLS): один из них разрешён матрицей, остальные блокируются
+demo_web_ports:
+  - 443
+  - 8443

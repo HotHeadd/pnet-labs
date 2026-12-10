@@ -1,0 +1,21 @@
+---
+# GW — шлюз VPN (концентратор overlay-сети)
+wg_role: gateway
+wg_address: "10.80.1.1/24"
+wg_public_key: "S4ovnkzyq6B/RttEBSfelqE9QzV7geYJG6M6dWAWZCQ="
+wg_private_key: "{{ vault_wg_private_key_gw }}"
+wg_ip_forward: true
+wg_firewall_matrix: true
+wg_base_peers:
+  - name: node-a
+    public_key: "jkJA9rNKYiCyu4EdS5+DVodFuHJJb6KTAOUfferYkS0="
+    allowed_ips:
+      - "10.80.1.21/32"
+  - name: node-b
+    public_key: "3MP6Niqptvqoh6lCBmevF4GNDUjw96VrsivYgJGbNn4="
+    allowed_ips:
+      - "10.80.1.22/32"
+# Полный список peers: базовые + дополнительные из group_vars (демо
+# добавления/удаления peer'а через переменные; при выключенном файле
+# zz-extra-peer.yml переменная не определена — используется default([]))
+wg_peers: "{{ wg_base_peers + (wg_extra_peers | default([])) }}"

@@ -1,0 +1,7 @@
+---
+netops_user: netops
+netops_pubkey: ""
+netops_sudo_commands:
+  - /usr/bin/wg
+  - /usr/sbin/nft
+  - /usr/bin/systemctl

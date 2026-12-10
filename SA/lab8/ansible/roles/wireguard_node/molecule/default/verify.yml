@@ -1,0 +1,44 @@
+---
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Get wg0.conf stat
+      ansible.builtin.stat:
+        path: /etc/wireguard/wg0.conf
+      register: wg_conf
+
+    - name: Assert config exists with 0600
+      ansible.builtin.assert:
+        that:
+          - wg_conf.stat.exists
+          - wg_conf.stat.mode == '0600'
+
+    - name: Check tunnel is up
+      ansible.builtin.command: wg show wg0
+      changed_when: false
+      register: wg_show
+
+    - name: Assert peer configured
+      ansible.builtin.assert:
+        that:
+          - "'7PKtx38H7qPLg1tESS9OiM3QVuFXOIxM1wJnVvUe0wM=' in wg_show.stdout"
+
+    - name: Check unit enabled via wants symlink
+      ansible.builtin.stat:
+        path: /etc/systemd/system/multi-user.target.wants/wg-quick@wg0.service
+      register: unit_link
+
+    - name: Assert enabled
+      ansible.builtin.assert:
+        that:
+          - unit_link.stat.exists and unit_link.stat.islnk
+
+    - name: Check nftables ruleset deployed
+      ansible.builtin.command: nft list ruleset
+      changed_when: false
+      register: nft_out
+
+    - name: Assert input policy applied
+      ansible.builtin.assert:
+        that:
+          - "'sa8_filter' in nft_out.stdout"

@@ -1,0 +1,11 @@
+---
+# Внешние зависимости проекта (версии закреплены).
+roles:
+  - name: geerlingguy.nginx
+    version: 3.2.0
+
+collections:
+  - name: ansible.posix
+    version: 1.5.4
+  - name: community.crypto
+    version: 2.22.0

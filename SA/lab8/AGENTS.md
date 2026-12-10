@@ -97,6 +97,100 @@ Ubuntu Server 22.04 (базовый образ как в прошлых лаба
    останов службы/восстановление, идемпотентность, дрейф, живой SSH).
 6. `download_lab` → `stand/`, журналы, отчёт.
 
+## 2026-12-10 (день 2) — стенд поднят, Ansible-проект написан
+
+Стенд: лаба SA8.unl, узлы 1=GW 2=NODE-A 3=NODE-B 4=CTRL (CTRL ram 2048),
+сети 1=SA8-LAN bridge, 2=MGMT pnet0. Все e0→LAN, e1→pnet0. Образы
+linux-sa8-{gw,node-a,node-b,ctrl} (cloud-init: labadmin по ключу хоста
+id_rsa_dy, ssh_pwauth no). Фактические адреса совпали с планом:
+gw 10.80.0.1/.241, node-a 10.80.0.21/.242, node-b 10.80.0.22/.243,
+ctrl 10.80.0.10/.244. Хост-SH `ssh -i /root/.ssh/id_rsa_dy labadmin@192.168.15.24x`.
+
+Подготовка до первого playbook (по методичке): CTRL ssh-keygen ed25519 →
+публичный добавлен в authorized_keys gw/node-a/node-b (хостовым ключом).
+Пароли консольного входа labadmin на всех ВМ: `Sa8wg2026`
+(хранится на хосте /opt/unetlab/sa8-seeds/console-password.txt, в репо НЕ
+коммитится). SSH-пароли по-прежнему выключены.
+
+Ansible-проект в репо `SA/lab8/ansible/`, на CTRL `~/sa8/ansible`:
+- роль wireguard_node (шаблоны wg0.conf.j2 и nftables.conf.j2, keypair check),
+- роль common (пользователь netops + ограниченный sudo через visudo validate),
+- роль demo_web (community.crypto selfsigned + vhosts 443/8443),
+- сторонние: geerlingguy.nginx 3.2.0 + коллекции ansible.posix 1.5.4,
+  community.crypto 2.22.0 (requirements.yml, версии закреплены),
+- matrix: wg_allowed_tcp в group_vars/all.yml (A→B tcp 443), demo-порты
+  443/8443 слушает nginx на node-b (для смены порта в матрице),
+- приватные ключи WG в inventory/group_vars/vpn_nodes/vault.yml (Vault 1.1,
+  пароль ansible/.vault-pass, 32 hex — gitignored; копия на CTRL).
+Vault-файл сгенерирован и проверен расшифровкой по кругу. ВАЖНО: не
+перепечатывать hex вручную (была порча при ручной копии), только генерация
+командой + проверка. Также: ansible.cfg задаёт vault_password_file → CLI-флаг
+--vault-password-file с ним вместе вызывает «too many vault-ids» — не дублировать.
+
+Матрица также разрешает конечный вход на node-b: правило input
+`ip saddr wg_vpn_net tcp dport {demo_web_ports}` (иначе drop на input
+заблокировал бы и разрешённый трафик).
+
+CTRL: /opt/ansible-venv (ставится ansible-core 2.17.8 — нужен для
+systemd_service из методички; 2.16 не знает этот FQCN). Molecule:
+24.12 требует py≥3.11, на Ubuntu 22.04 (py3.10) ставится molecule[docker]
+24.6.0 + docker.io (фон, на момент записи ещё идёт). Транзит файлов
+Mac→CTRL: scp на хост → `cat | ssh labadmin@VM` (sftp-scp до ВМ рвётся).
+Тар с Mac: tar с AppleDouble `._*` — exclude + find -delete на месте.
+
+## 2026-12-10 (день 2, финал) — лаба выполнена, отчёт собран
+
+Все требования варианта 5 выполнены и сняты скриншотами в `img/`:
+
+- ansible-galaxy (pinned geerlingguy.nginx 3.2.0 + ansible.posix 1.5.4 +
+  community.crypto 2.22.0) — 10-galaxy.png;
+- ansible-lint: Passed, профиль production, 0 нарушений — 15-ansible-lint.png
+  (конфиг .config/ansible-lint.yml: исключены сторонние роли и отключён
+  var-naming[no-role-prefix] с обоснованием);
+- Molecule-тест роли (docker-контейнер ubuntu2204 + systemd + /dev/net/tun +
+  ro-монтирование /lib/modules; драйвер — пакет molecule-docker 2.1.0,
+  molecule 24.9.0) — 20-molecule-final.png;
+- первый прогон site.yml: gw/node-a changed=12, node-b changed=23,
+  failed=0 — 30-site-first-run.png;
+- пользователь netops + ограниченный sudo (wg, nft, systemctl) —
+  25-netops-user.png;
+- wg show + nft ruleset + ip_forward на GW — 50-gw-wg-nft.png;
+- матрица: NODE-A→NODE-B:443=200, :8443=000 — 60; NODE-B→NODE-A — 65;
+  checks.yml asserts — 70-checks.png; SSH жив — 70-checks-ssh-alive.png;
+- смена порта 443→8443 правкой wg_allowed_tcp: recap gw changed=2 — 80;
+  переменная и правило forward — 82; NODE-A 443=000, 8443=200 — 85;
+- дрейф (stop + правка wg0.conf → No such device) — 90; восстановление
+  Ansible (changed=3) — 95; туннель поднят, drift=0 — 97;
+- peer add/remove через файл-переменную zz-extra-peer.yml(.disabled) —
+  100 (3 peer'а), 110 (2 peer'а).
+
+Текущее состояние стенда: матрица 8443 (после демо смены), extra-peer
+выключен (.disabled), репо и CTRL синхронны. Выгрузка stand/
+pnetlab_export-20261210.zip.
+
+Грабли дня (для будущих лаб):
+- ansible.cfg на CTRL мог не обновляться при sync — тарифицировано:
+  sync делать ДВУмя шагами: (1) cat tar → /tmp на VM с md5-проверкой,
+  (2) отдельная ssh-команда tar xzf; конвейер `cat | ssh tar xzf -`
+  молча обрывался и оставлял старые файлы (старый ansible.cfg без
+  roles_path ломал резолв ролей — "role 'common' was not found").
+- group_vars/all.yml (файл) + group_vars/all/ (каталог) одновременно —
+  каталог затеняет файл (wg_allowed_tcp становился undefined);
+  финальная структура: group_vars/all/{main.yml,zz-extra-peer.yml.disabled}.
+- Порядок загрузки внутри каталога — алфавитный: main.yml перезаписывал
+  значение из extra-peer.yml; демо-файл переименован в zz-*.
+- Пакет `wireguard` тянет DKMS/headers (в контейнере ломается о read-only
+  /lib/modules) → ставить только wireguard-tools + install_recommends: false.
+- molecule 24.12 требует py≥3.11 (Ubuntu 22.04 = py3.10 → molecule 24.9.0);
+  molecule-docker==24.9.0 не существует → molecule-docker 2.1.0;
+  labadmin должен быть в группе docker.
+- «Висящая» консоль ВМ = часто curl без -m на теперь-заблокированный порт
+  (TCP drop) или XOFF (лечится ctrl-q); длинные sed-строки через VNC-набор
+  ненадёжны — переносить файлами, не консолью.
+- Приватные ключи WG сгенерированы локально (uv + cryptography),
+  зашифрованы ansible-vault (format 1.1), проверены расшифровкой;
+  НЕ перепечатывать hex-блоки руками (была порча).
+
 ## Технические заметки
 
 - На этом Mac пакет `@local/mephi-lab` не был зарегистрирован — `typst init` и

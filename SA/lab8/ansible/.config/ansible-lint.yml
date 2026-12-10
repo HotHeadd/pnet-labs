@@ -1,0 +1,12 @@
+---
+# Конфигурация ansible-lint для проекта СА-8.
+# Сторонние роли из Ansible Galaxy (устанавливаются requirements.yml)
+# не проверяются: их качество обеспечивает закреплённая версия.
+# var-naming[no-role-prefix] отключён: переменные wg_* сознательно общие
+# для ролей и inventory (host_vars переопределяют defaults роли).
+exclude_paths:
+  - ~/.ansible/roles
+  - ~/.ansible/collections
+  - roles/geerlingguy.nginx
+skip_list:
+  - var-naming[no-role-prefix]

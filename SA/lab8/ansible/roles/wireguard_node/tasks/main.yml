@@ -1,0 +1,9 @@
+---
+- name: Import install tasks
+  ansible.builtin.import_tasks: install.yml
+
+- name: Import configure tasks
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Import validate tasks
+  ansible.builtin.import_tasks: validate.yml

@@ -1,0 +1,9 @@
+---
+# Демонстрационный HTTPS-сервис на NODE-B — цель проверок матрицы доступа.
+# Список портов задаётся в host_vars/node-b.yml (demo_web_ports).
+demo_web_cert_path: /etc/nginx/ssl
+demo_web_server_name: node-b.sa8.test
+
+# Параметры роли geerlingguy.nginx (закреплена в requirements.yml)
+nginx_remove_default_vhost: true
+nginx_vhosts: []
