@@ -1,0 +1,461 @@
+[
+  {
+    "experiment": 1,
+    "window_start_utc": "2026-12-10T06:16:46+00:00",
+    "window_end_utc": "2026-12-10T06:17:19+00:00",
+    "nginx_log": "/var/log/nginx/soc8.log",
+    "nginx_inode": 258621,
+    "nginx_byte_start": 3612,
+    "nginx_byte_end": 3686,
+    "nginx": [
+      "SOC8 peer=10.81.0.30 uri=/soc8/check",
+      "SOC8 peer=10.81.0.30 uri=/soc8/check"
+    ],
+    "alerts": [
+      {
+        "timestamp": "2026-12-10T06:17:03.328+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 1,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883423.380143",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      },
+      {
+        "timestamp": "2026-12-10T06:17:09.328+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 2,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883429.380392",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      }
+    ],
+    "requests_utc": "06:17:02–06:17:07",
+    "http": {
+      "CLIENT": {
+        "start_utc": "06:17:02",
+        "end_utc": "06:17:07",
+        "codes": [
+          200,
+          200
+        ]
+      }
+    }
+  },
+  {
+    "experiment": 2,
+    "window_start_utc": "2026-12-10T06:18:36+00:00",
+    "window_end_utc": "2026-12-10T06:19:16+00:00",
+    "nginx_log": "/var/log/nginx/soc8.log",
+    "nginx_inode": 258621,
+    "nginx_byte_start": 3686,
+    "nginx_byte_end": 3797,
+    "nginx": [
+      "SOC8 peer=10.81.0.30 uri=/soc8/check",
+      "SOC8 peer=10.81.0.30 uri=/soc8/check",
+      "SOC8 peer=10.81.0.20 uri=/soc8/check"
+    ],
+    "alerts": [
+      {
+        "timestamp": "2026-12-10T06:18:53.368+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 3,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883533.404881",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      },
+      {
+        "timestamp": "2026-12-10T06:18:59.370+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 4,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883539.405130",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      },
+      {
+        "timestamp": "2026-12-10T06:19:05.370+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 5,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883545.408968",
+        "full_log": "SOC8 peer=10.81.0.20 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.20",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      }
+    ],
+    "requests_utc": "06:18:52–06:19:04",
+    "http": {
+      "CLIENT": {
+        "start_utc": "06:18:52",
+        "end_utc": "06:18:57",
+        "codes": [
+          200,
+          200
+        ]
+      },
+      "WEB": {
+        "start_utc": "06:19:04",
+        "end_utc": "06:19:04",
+        "codes": [
+          200
+        ]
+      }
+    }
+  },
+  {
+    "experiment": 3,
+    "window_start_utc": "2026-12-10T06:20:33+00:00",
+    "window_end_utc": "2026-12-10T06:22:25+00:00",
+    "nginx_log": "/var/log/nginx/soc8.log",
+    "nginx_inode": 258621,
+    "nginx_byte_start": 3797,
+    "nginx_byte_end": 3908,
+    "nginx": [
+      "SOC8 peer=10.81.0.30 uri=/soc8/check",
+      "SOC8 peer=10.81.0.30 uri=/soc8/check",
+      "SOC8 peer=10.81.0.30 uri=/soc8/check"
+    ],
+    "alerts": [
+      {
+        "timestamp": "2026-12-10T06:20:51.434+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 6,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883651.415143",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      },
+      {
+        "timestamp": "2026-12-10T06:20:55.432+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 7,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883655.415392",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      },
+      {
+        "timestamp": "2026-12-10T06:22:15.468+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 8,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883735.421087",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      }
+    ],
+    "requests_utc": "06:20:49–06:22:14",
+    "http": {
+      "CLIENT": {
+        "start_utc": "06:20:49",
+        "end_utc": "06:22:14",
+        "codes": [
+          200,
+          200,
+          200
+        ]
+      }
+    }
+  },
+  {
+    "experiment": 4,
+    "window_start_utc": "2026-12-10T06:23:42+00:00",
+    "window_end_utc": "2026-12-10T06:24:23+00:00",
+    "nginx_log": "/var/log/nginx/soc8.log",
+    "nginx_inode": 258621,
+    "nginx_byte_start": 3908,
+    "nginx_byte_end": 4019,
+    "nginx": [
+      "SOC8 peer=10.81.0.30 uri=/soc8/check",
+      "SOC8 peer=10.81.0.30 uri=/soc8/check",
+      "SOC8 peer=10.81.0.30 uri=/soc8/check"
+    ],
+    "alerts": [
+      {
+        "timestamp": "2026-12-10T06:23:59.523+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 9,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883839.426897",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      },
+      {
+        "timestamp": "2026-12-10T06:24:05.525+0000",
+        "rule": {
+          "level": 3,
+          "description": "SOC8: обращение к контрольному ресурсу",
+          "id": "100810",
+          "firedtimes": 10,
+          "mail": false,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883845.427146",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      },
+      {
+        "timestamp": "2026-12-10T06:24:09.528+0000",
+        "rule": {
+          "level": 12,
+          "description": "SOC8: серия обращений с тестового адреса",
+          "id": "100811",
+          "frequency": 3,
+          "firedtimes": 1,
+          "mail": true,
+          "groups": [
+            "soc8"
+          ]
+        },
+        "agent": {
+          "id": "001",
+          "name": "web-lab",
+          "ip": "10.80.0.20"
+        },
+        "manager": {
+          "name": "hq-fw"
+        },
+        "id": "1796883849.427395",
+        "previous_output": "SOC8 peer=10.81.0.30 uri=/soc8/check\nSOC8 peer=10.81.0.30 uri=/soc8/check",
+        "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/check",
+        "decoder": {
+          "name": "soc8-http"
+        },
+        "data": {
+          "srcip": "10.81.0.30",
+          "url": "/soc8/check"
+        },
+        "location": "/var/log/nginx/soc8.log"
+      }
+    ],
+    "requests_utc": "06:23:58–06:24:08",
+    "http": {
+      "CLIENT": {
+        "start_utc": "06:23:58",
+        "end_utc": "06:24:08",
+        "codes": [
+          200,
+          200,
+          200
+        ]
+      }
+    }
+  }
+]
