@@ -1,0 +1,7 @@
+table inet bks8_wazuh {
+    chain input {
+        type filter hook input priority filter; policy accept;
+        iifname "ens3" ip saddr 10.80.0.0/24 tcp dport { 1514, 1515 } accept
+        tcp dport { 1514, 1515 } counter drop
+    }
+}
