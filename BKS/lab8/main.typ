@@ -130,6 +130,13 @@ active обоих агентов (@panel-agents). На SOC nftables разреш
 10.80.0.0/24 (`configs/bks8-wazuh-ingress.nft`). Оба порта доступны из MGMT; при проверке
 с loopback оба соединения истекли по тайм-ауту, счётчик DROP вырос.
 
+При повторной проверке 12 декабря 2026 г. по московскому времени на SOC были активны
+Manager, Indexer, Dashboard, Filebeat и служба фильтрации портов. На WEB работали nginx,
+rsyslog и агент Wazuh, на IDS — Suricata и агент Wazuh. Оба агента отображались как Active;
+с WEB и IDS установились TCP-соединения с портами 1514 и 1515. С loopback оба соединения
+истекли по тайм-ауту, счётчик DROP увеличился с 3 до 7 пакетов. В 23:22:53 UTC
+11 декабря новый запрос с CLIENT к /soc8/start получил HTTP 200.
+
 #console-shot("img/review-soc-firewall.png", [SOC: фильтр портов 1514/1515 и подключения агентов из MGMT], 480) <soc-firewall>
 #shot("img/confirm-panel-agents.png", [Панель Wazuh: активные агенты 001 web-lab и 002 ids-lab, адреса в MGMT]) <panel-agents>
 
@@ -216,11 +223,14 @@ srcip 10.81.0.30); 100812 — отметка готовности операто
 Записи сохранены в `outputs/review-stage1-eve.jsonl` и `outputs/review-stage1-alerts.jsonl`.
 Там же сохранены 100813 (id `1796882006.137599`, `data.srcip` 10.81.0.30,
 `data.url` /soc8/start, журнал на @review-nginx) и 100812 (id `1796882199.239443`,
-сообщение `baseline ready review` из journald, @review-logger). Снимок @panel-86601
-показывает оповещение Suricata
-от 9 декабря в индексе.
+сообщение `baseline ready review` из journald, @review-logger). В @panel-86601 открыта
+карточка оповещения Suricata `1796836686.2642868` от 9 декабря. В Wazuh Indexer
+проверены документы с фильтрами `agent.name = ids-lab`, `rule.groups = suricata`
+и `rule.id = 86601`. Для первого
+и повторного опытов совпадают SID 1000503 и адреса 10.81.0.30 → 10.81.0.20. Идентификаторы
+документов, экземпляров и связующие поля сохранены в `outputs/review-indexed-events.jsonl`.
 
-#shot("img/panel-rule-86601.png", [Панель: одно оповещение rule.id = 86601 от ids-lab]) <panel-86601>
+#shot("img/confirm-index-suricata.png", [Панель: документ gMvPW6IBJkEshJNK_mZJ, оповещение 1796836686.2642868]) <panel-86601>
 #console-shot("img/review-eve.png", [IDS: поля первичной записи EVE для контрольного запроса], 185) <review-eve>
 #console-shot("img/review-86601.png", [SOC: те же поля в оповещении 86601 агента 002], 185) <review-86601>
 #console-shot("img/review-nginx.png", [WEB: записи контрольных запросов в журнале nginx], 285) <review-nginx>
@@ -284,7 +294,8 @@ CLIENT и не дополнил его серию: `same_srcip` и ограни�
 #console-shot("img/confirm-stage2-nginx.png", [WEB: 11 последовательных первичных записей nginx для четырёх опытов], 270) <stage2-nginx>
 
 Панель @panel-100811-events показывает оповещения 100811 первоначальных опытов за
-9 декабря. Панель отображает UTC+3: например, 17:27:59.458 UTC соответствует 20:27:59.458.
+9 декабря. В видимой строке с меткой 20:29:51.507 UTC+3 находится оповещение
+`1796837391.2674411`, соответствующее B в @tbl-stage3 (17:29:51.507 UTC).
 #shot("img/panel-events-rule-100811.png", [Панель, Events: таблица срабатываний 100811 с метками времени]) <panel-100811-events>
 
 == Этап 3. Сопоставление оповещений HTTP и FIM
@@ -299,23 +310,29 @@ CLIENT и не дополнил его серию: `same_srcip` и ограни�
     table(
       columns: (1fr, auto, 1.2fr),
       align: left,
-      table.header([*Событие*], [*Время UTC и id экземпляра*], [*Условие связи*]),
+      table.header([*Событие и источник*], [*Время UTC и id экземпляра*], [*Агент и условие связи*]),
       [A. nginx: 100813, /soc8/start], [17:29:43.498 \ 1796837383.2672382],
         [Агент 001, srcip 10.81.0.30],
       [B. nginx: 100811], [17:29:51.507 \ 1796837391.2674411],
-        [Те же агент и srcip; tB − tA = 8,009 с ≤ 75 с],
+        [Агент 001, srcip 10.81.0.30; tB − tA = 8,009 с ≤ 75 с],
       [C. FIM: modified, policy.conf], [17:30:20.009 \ 1796837420.2676049],
         [Агент 001; tC − tB = 28,502 с ≤ 120 с],
     ),
-    caption: [Тройка оповещений A, B, C],
+    caption: [Тройка оповещений A, B, C (9 декабря 2026 г.)],
   ) <tbl-stage3>
 ]
 
+Первичные записи nginx для A и B находятся в `full_log` соответствующих оповещений
+из `outputs/soc8-events.jsonl` (по `id` из @tbl-stage3). У B поле `previous_output`
+содержит два предыдущих запроса к /soc8/check. Запись C находится в той же выгрузке
+и содержит `syscheck.event`, `syscheck.path` и контрольные суммы файла.
 Атрибуты файла в оповещении FIM: md5 9464b890ad854fc94203b46f7f81c23c →
 32bf316166a01f08ad35b872d6631107; sha256 aed680fc…8920d4 → 6b2d11c2…fd06f9c.
 Полные суммы сохранены в `outputs/stage3-fim-attrs.txt`. Кандидат A один, неоднозначности нет.
-Оба события FIM видны в панели по фильтру rule.id = 550 и syscheck.path (рисунок @panel-fim-550),
-в карточке MITRE сопоставлены с техникой «Stored Data Manipulation».
+В карточке C (@panel-fim-550) видны агент 001, правило 550, изменение /opt/soc8/policy.conf
+и техника MITRE Stored Data Manipulation. В индексе за 9 декабря проверены поля агента,
+пути и типа изменения для экземпляров `1796837420.2676049` и `1796837695.2691872`
+из основного и контрольного опытов. Результаты сохранены в `outputs/review-indexed-events.jsonl`.
 
 Программа `commands/correlate.py` читает записи JSONL, использует строковые `rule.id` из
 выгрузки и сравнивает временные метки менеджера в UTC. Для каждого B она выбирает A с теми же
@@ -340,9 +357,9 @@ CLIENT и не дополнил его серию: `same_srcip` и ограни�
   Изменение контрольных сумм показано на снимке @stage3-review.
 - *Опыт варианта 9:* в `soc8-events-dupC.jsonl` добавлена копия C с id `9990000001.0000001`
   и `agent.id = 777` при неизменных времени и пути. Ожидалась единственная тройка с исходным
-  C; программа вывела именно её и исключила дубль по несовпадению `agent.id`.
+  C; программа выбрала C `1796837420.2676049` и исключила дубль по несовпадению `agent.id`.
 
-#shot("img/panel-fim-550.png", [Панель: два оповещения 550 по policy.conf — C основной и контрольной серий]) <panel-fim-550>
+#shot("img/confirm-index-fim.png", [Панель: оповещение 1796837420.2676049 об изменении policy.conf]) <panel-fim-550>
 #console-shot("img/review-fim.png", [SOC: изменился policy.conf, контрольные суммы до и после повтора], 165) <stage3-review>
 
 == Этап 4. Проверка применения и снятия ограничения
@@ -351,8 +368,11 @@ CLIENT и не дополнил его серию: `same_srcip` и ограни�
 ACCEPT, `outputs/stage4-iptables-before.txt`); подтверждено наличие исполняемого файла
 /var/ossec/active-response/bin/firewall-drop и параметр timeout_allowed = yes команды firewall-drop.
 Адрес CLIENT (10.81.0.30) выделен отдельной виртуальной машиной и не используется для управления.
-В white_list секции global добавлены 10.80.0.10 (SOC), 10.80.0.40 (IDS) и 192.168.15.0/24
-(административный доступ); адрес CLIENT остался вне списков. Секция реагирования приведена
+В white_list секции global добавлены 10.80.0.10 (SOC), 10.80.0.40 (IDS) и подсеть 192.168.15.0/24,
+через которую администрировали стенд до отключения DL. Для проверки панели
+административное подключение прошло через IDS в сети MGMT. Dashboard принял вход
+с адреса 10.80.0.40, который входит в white_list.
+Адрес CLIENT остался вне списка. Секция реагирования приведена
 в листинге @lst-ar (последний блок ossec_config менеджера).
 
 #block(breakable: false)[
@@ -364,7 +384,7 @@ ACCEPT, `outputs/stage4-iptables-before.txt`); подтверждено нали
 После проверки `wazuh-analysisd -t` менеджер перезапущен. Блокировку инициирует
 100811 (B) независимо от наличия A и C. В таблице @tbl-stage4 показан полный цикл
 от 10 декабря 2026 г. Записи `add` и `delete` связаны по id оповещения
-`1796882707.337506` в `outputs/review-stage4.jsonl`.
+`1796882707.337506` и приведены в `outputs/review-stage4.jsonl`, строки 1 и 2 соответственно.
 
 #figure(
   table(
@@ -373,11 +393,11 @@ ACCEPT, `outputs/stage4-iptables-before.txt`); подтверждено нали
     table.header([*Время (UTC)*], [*Событие*], [*Источник*]),
     [06:04:47], [Исходный фильтр: политики ACCEPT, правил DROP для CLIENT нет], [WEB, `iptables -S` (@ar-web)],
     [06:05:07.219], [100811; id 1796882707.337506], [Wazuh, агент 001],
-    [06:05:07], [Команда `add`], [WEB, active-responses.log],
+    [06:05:07], [Команда `add` для агента 001], [WEB, запись 1 журнала реагирования],
     [06:05:22], [Новый запрос к /soc8/start: тайм-аут, curl 28], [CLIENT (@ar-client)],
     [06:05:31], [Действуют DROP в INPUT и FORWARD для 10.81.0.30/32], [WEB, `iptables -S` (@ar-web)],
     [06:05:32], [Локальный запрос к 127.0.0.1/soc8/start: HTTP 200], [WEB, заголовок HTTP Date (@ar-web)],
-    [06:06:08], [Команда `delete`], [WEB, active-responses.log],
+    [06:06:08], [Команда `delete` для агента 001], [WEB, запись 2 журнала реагирования],
     [06:06:12], [Правил DROP для CLIENT больше нет], [WEB, `iptables -S` (@ar-web)],
     [06:06:16], [Повторный запрос к /soc8/start: HTTP 200], [CLIENT (@ar-client)],
   ),
