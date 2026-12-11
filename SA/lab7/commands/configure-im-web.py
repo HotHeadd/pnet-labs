@@ -59,8 +59,18 @@ server {
 }
 server {
     listen 10.70.20.20:8088;
-    server_name xmpp.lab.local;
+    server_name xmpp.lab.local xmpp-upload.lab.local;
     access_log /var/log/nginx/sa7-access.log sa7;
+    location ^~ /httpfileupload/ {
+        proxy_pass http://10.70.20.20:5280;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+        proxy_http_version 1.1;
+        client_max_body_size 10m;
+        access_log off;
+        error_log /dev/null crit;
+    }
     location /http-bind/ { proxy_pass http://10.70.20.20:5280/http-bind/;
 '''+common+'''    }
     # The Openfire admin console stays on IM loopback:9090.

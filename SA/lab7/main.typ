@@ -11,25 +11,25 @@
 )
 
 #set text(size: 12pt)
-#set par(leading: 0.6em, spacing: 0.8em)
+#set par(leading: 0.55em, spacing: 0.65em)
 #set figure(gap: 0.4em)
 
 #let terminal-shot(path, caption) = figure(image(path, width: 82%), caption: caption)
 
 #set raw(theme: none)
-#show raw.where(block: true): set text(size: 10pt)
-#show raw.where(block: true): set par(leading: 0.45em)
+#show raw.where(block: true): set text(size: 9pt)
+#show raw.where(block: true): set par(leading: 0.32em)
 #show figure.where(kind: raw): set figure.caption(position: top)
-#show figure.where(kind: raw): set block(above: 1em, below: 1em)
+#show figure.where(kind: raw): set block(above: 0.65em, below: 0.65em)
 
 #let config-listing(path, lang, caption, keep: _ => true) = figure(
   {
     show raw.line: line => {
       // Wrap only in the PDF, preferring spaces when a line is too wide.
-      if line.text.clusters().len() <= 73 {
+      if line.text.clusters().len() <= 85 {
         line.body
       } else {
-        line.text.matches(regex(".{1,72}(?: |$)|.{1,73}"))
+        line.text.matches(regex(".{1,84}(?: |$)|.{1,85}"))
           .map(part => text(part.text)).join(linebreak() + h(1em))
       }
     }
@@ -99,18 +99,16 @@ LiveKit как SFU пересылает подписчикам исходные 
 
 == Схема и параметры стенда
 
-Для четырёх ВМ создали три сегмента (листинг @lst-topology-config).
-По схеме клиент должен обращаться к GW за HTTPS, а за медиа напрямую к RTC.
-Так прикладные порты серверов остаются во внутренних сетях.
-Схема @fig-topology показывает итоговые связи: внешняя сеть `192.168.15.0/24`,
-DMZ между GW и RTC `10.70.10.0/24` и сеть между GW и IM `10.70.20.0/24`.
-Адреса интерфейсов сверили при запуске ВМ (рисунки @fig-gw-platform,
+Четыре ВМ распределили по трём сегментам (@lst-topology-config,
+@fig-topology). Клиент должен получать HTTPS через GW, а медиа напрямую от
+RTC. Адреса всех интерфейсов совпали со схемой (@fig-gw-platform,
 @fig-im-platform, @fig-rtc-platform, @fig-ws-platform).
 
 #figure(image("img/topology.svg", width: 100%), caption: [Сегменты и назначение узлов СА7]) <fig-topology>
 
 Узлам выделено: GW 2 ГиБ, IM 6 ГиБ, RTC 4 ГиБ, WORKSTATION 3 ГиБ.
-В этой конфигурации проверена конференция на трёх участниках.
+Таблица 5 методических указаний предусматривает по 8 ГиБ для IM и RTC.
+В фактической конфигурации проверена конференция на трёх участниках.
 
 На GW хосты `xmpp.lab.local`, `matrix.lab.local` и `sso.lab.local`
 соответствуют разным маршрутам IM через TCP 8088. Через тот же маршрут
@@ -118,6 +116,8 @@ Matrix проходит загрузка вложений; нативный XMPP
 `xmpp-tcp.lab.local` и передаётся на IM:5223 по TLS. Для `rtc.lab.local`
 GW передаёт `/call/` на RTC:3000, `/livekit/jwt/` на RTC:8080
 и сигнализацию `/livekit/` на RTC:7880.
+Для ссылок XMPP-вложений выделено имя `xmpp-upload.lab.local`.
+Этот SNI выбирает HTTPS даже без объявления ALPN.
 
 #figure(
   table(
@@ -135,7 +135,7 @@ GW передаёт `/call/` на RTC:3000, `/livekit/jwt/` на RTC:8080
   caption: [Версии программного обеспечения стенда],
 ) <tab-versions>
 
-#config-listing("tools/create-topology.py", "python", [Создание узлов и сетей СА7]) <lst-topology-config>
+#shell-listing("python3 SA/lab7/tools/create-topology.py", [Создание узлов и сетей СА7]) <lst-topology-config>
 
 == Подготовка виртуальных машин
 
@@ -180,12 +180,10 @@ APT загрузил 256 кБ с включённой проверкой сер�
 
 == Каталог пользователей
 
-Для XMPP и Keycloak настроили общий OpenLDAP на IM по сценарию
-@lst-directory-config. Учётки Alice, Bob и Charlie находятся в `ou=people`
-и входят в `employees`; служебная учётка `reader` нужна приложениям для
-чтения каталога. Для базы `dc=lab,dc=local` предусмотрели LDAP только на
-loopback и LDAPS на TCP 636 с сертификатом IM. Проверка на IM подтвердила
-адреса сокетов и пути TLS-файлов (рисунок @fig-ldap-settings).
+XMPP и Keycloak используют OpenLDAP на IM (@lst-directory-config). Alice,
+Bob и Charlie входят в `employees`, приложения читают каталог под учётной
+записью `reader`. На IM подтвердились ожидаемые сокеты LDAP на loopback и
+LDAPS на TCP 636, а также пути TLS-файлов (@fig-ldap-settings).
 
 #figure(image("img/im-ldap-settings.png", width: 100%), caption: [Параметры TLS OpenLDAP и слушающие адреса]) <fig-ldap-settings>
 
@@ -212,11 +210,9 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 
 == Базы данных приложений
 
-Для Keycloak, Openfire и Synapse создали отдельные базы PostgreSQL
-(листинг @lst-postgres-config). У каждого приложения своя роль-владелец,
-а подключение к БД нужно только на IM. После настройки запрос должен
-был показать три базы в UTF8 с локалью C, три разных владельца и
-`listen_addresses=localhost`. Имена, кодировка и адрес совпали (@fig-postgres).
+Для изоляции приложений создали три базы PostgreSQL с отдельными владельцами
+(@lst-postgres-config). Запрос подтвердил ожидаемые параметры: три базы в
+UTF8 с локалью C и `listen_addresses=localhost` (@fig-postgres).
 
 #terminal-shot("img/im-postgres.png", [Базы приложений и доступ PostgreSQL только через localhost]) <fig-postgres>
 
@@ -243,14 +239,12 @@ loopback и LDAPS на TCP 636 с сертификатом IM. Проверка 
 
 === Проверка внешних портов
 
-С WORKSTATION проверили, применяются ли правила к реальным подключениям
-(команды Nmap и `curl` в листинге @lst-external-ports). Порты 80 и 443
-на GW должны были быть открыты, а 5222 на GW и 7881 на RTC — фильтроваться.
-От HTTP ожидался редирект 308, от Matrix по HTTPS — ответ 200 с проверкой
-сертификата. Nmap и `curl` подтвердили эти результаты
-(листинг @lst-external-ports-result).
+С WORKSTATION проверили внешнюю доступность (@lst-external-ports). Как и
+ожидалось, TCP 80/443 на GW открыты, GW:5222 и RTC:7881 фильтруются. HTTP
+вернул 308, Matrix по HTTPS — 200 с проверкой сертификата
+(@lst-external-ports-result).
 
-#config-listing("commands/check-external-ports.sh", "bash", [Проверка TCP-портов и HTTP-редиректа с рабочей станции]) <lst-external-ports>
+#shell-listing("sudo bash /tmp/sa7-check-external-ports.sh", [Проверка TCP-портов и HTTP-редиректа с рабочей станции]) <lst-external-ports>
 
 #figure(
   raw(read("outputs/workstation-external-ports.txt").split("\n")
@@ -320,18 +314,15 @@ OIDC и back-channel logout настроены по #link("https://element-hq.gi
 
 === Проверка адреса возврата OIDC
 
-Чтобы удостовериться, что Keycloak возвращает пользователя только
-на зарегистрированный адрес, отправили два запроса из листинга
-@lst-identity-checks. Для `/_synapse/client/oidc/callback` ожидалась
-форма входа с HTTP 200, для `/not-a-callback` — HTTP 400.
-Keycloak вернул 200 и 400 соответственно, во втором случае с сообщением
-`Invalid parameter: redirect_uri`. Чтобы исключить обход OIDC, Synapse
-должен отклонять и `m.login.password`. Явный запрос этого типа вернул
-ожидаемый HTTP 400 (@fig-identity-checks).
+Проверили защиту адреса возврата и отказ в обходе OIDC
+(@lst-identity-checks). Как ожидалось, зарегистрированный callback вернул
+форму входа и 200, `/not-a-callback` — 400 с `Invalid parameter:
+redirect_uri`. Локальный вход Synapse через `m.login.password` вернул 400
+(@fig-identity-checks).
 
 #figure(image("img/workstation-identity-boundaries.png", width: 100%), caption: [Отказ локального входа Synapse и проверка OIDC callback]) <fig-identity-checks>
 
-#config-listing("commands/check-identity-boundaries.sh", "bash", [Проверка входа в Synapse и адреса возврата Keycloak]) <lst-identity-checks>
+#shell-listing("sudo bash /tmp/sa7-check-identity-boundaries.sh", [Проверка входа в Synapse и адреса возврата Keycloak]) <lst-identity-checks>
 
 == Общий внешний TLS-порт
 
@@ -389,15 +380,11 @@ UDP 50000–60000 и предел шесть участников. На RTC вс
 
 === Повторный вход при закрытом ICE/TCP
 
-После закрытия TCP 7881 (@lst-rtc-firewall) текущий сеанс не прервался,
-но этого недостаточно для проверки нового подключения. В профиле Charlie
-снова открыли `https://rtc.lab.local/livekit/jwt/login`, прошли Keycloak
-и нажали `Join Room`. По статистике WebRTC проверили выбранный
-ICE-кандидат: ожидались UDP и три воспроизводимых видеопотока.
-Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246`;
-все три потока воспроизводились (@fig-rtc-udp-rejoin,
-листинг @lst-rtc-udp-rejoin). Для повторения проверки выбранного
-маршрута в DevTools можно выполнить запрос из @lst-rtc-udp-query.
+После закрытия TCP 7881 (@lst-rtc-firewall) проверили новый вход Charlie. В
+его профиле повторили вход через Keycloak и `Join Room`. Запрос в DevTools
+(@lst-rtc-udp-query) подтвердил ожидаемый UDP-маршрут к
+`192.168.15.243:50246`. Воспроизводились все три потока
+(@fig-rtc-udp-rejoin, @lst-rtc-udp-rejoin).
 
 #figure(
   ```js
@@ -448,12 +435,10 @@ Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246
 
 === Передача окна рабочего стола
 
-Чтобы отдельно проверить захват рабочего стола, в профиле Alice отключили
-тестовые устройства Chrome, камеру и микрофон. В Meet выбрали
-`Share screen`, затем `Window`, окно терминала и `Share`. В профиле Bob
-открыли плитку Alice: в ней должен был воспроизводиться поток
-`screen_share` с терминалом. Окно действительно появилось в конференции
-на стороне Bob (@fig-screen-bob).
+Для проверки захвата реального окна в профиле Alice отключили тестовые
+устройства, камеру и микрофон. В Meet выбрали `Share screen → Window`,
+указали терминал и нажали `Share`. У Bob появился ожидаемый поток
+`screen_share` с окном Alice (@fig-screen-bob).
 
 #figure(image("img/workstation-screen-on-bob.png", width: 100%), caption: [Окно терминала Alice в конференции на стороне Bob]) <fig-screen-bob>
 
@@ -469,7 +454,7 @@ Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246
 
 #terminal-shot("img/rtc-token-validation.png", [Коды ответа LiveKit для действующего, отсутствующего и просроченного JWT]) <fig-rtc-token-validation>
 
-#config-listing("commands/check-livekit-token.py", "python", [Проверка токенов без вывода ключа и JWT]) <lst-rtc-token-validation>
+#shell-listing("sudo /opt/sa7-jwt/venv/bin/python /tmp/sa7-check-livekit-token.py", [Проверка токенов без вывода ключа и JWT]) <lst-rtc-token-validation>
 
 === Вход через livekit-cli
 
@@ -482,7 +467,7 @@ Charlie подключился к `sa7-demo` по UDP на `192.168.15.243:50246
 
 #terminal-shot("img/rtc-cli-check.png", [Вход тестового участника через livekit-cli 2.20.2]) <fig-rtc-cli>
 
-#config-listing("commands/check-livekit-cli.py", "python", [Создание тестовой комнаты и проверка входа CLI]) <lst-rtc-cli>
+#shell-listing("sudo /opt/sa7-jwt/venv/bin/python /tmp/sa7-check-livekit-cli.py", [Создание тестовой комнаты и проверка входа CLI]) <lst-rtc-cli>
 
 == Нативные клиенты XMPP
 
@@ -513,6 +498,27 @@ Alice вошла в Spark 3.0.2, Bob — в Gajim 1.9.5. Оба клиента �
 #figure(raw(read("outputs/workstation-gajim-sasl.txt"), lang: "python", block: true), caption: [Механизмы SASL установленной библиотеки Gajim]) <lst-gajim-sasl>
 
 #shell-listing("sudo python3 /tmp/sa7-configure-gajim.py", [Настройка профиля Gajim на WORKSTATION]) <lst-gajim-config>
+
+=== Передача файла по HTTP Upload в XMPP
+
+Для совместимой передачи файлов установили HTTP File Upload 1.5.0
+(XEP-0363). Слот выдаёт `httpfileupload.xmpp.lab.local`, файл идёт через
+GW:443 и `/httpfileupload/` на Openfire:5280. Лимит — 10 МиБ, запись URL
+слотов в журналы прокси отключена. Проверка с WORKSTATION после входа по
+Direct TLS дала ожидаемые PUT 201, GET 200 и совпадение байтов
+(@lst-xmpp-upload-result).
+
+Затем Bob отправил из Gajim файл `sa7-xmpp-attachment.txt` размером
+33 байта (@fig-gajim-http-upload). Ссылка появилась в истории чата Alice
+в Spark. Скачивание по ссылке из истории вернуло `200`, SHA-256 исходника
+и полученных данных совпали (@lst-xmpp-client-download).
+
+#shell-listing("sudo bash /tmp/sa7-final-install", [Установка и настройка HTTP File Upload на IM]) <lst-install-xmpp-upload>
+#shell-listing("sudo python3 /tmp/sa7-final-probe", [Проверка XEP-0363 с рабочей станции]) <lst-check-xmpp-upload>
+#config-listing("outputs/workstation-xmpp-upload.txt", "text", [Обнаружение службы, загрузка и скачивание файла по HTTPS]) <lst-xmpp-upload-result>
+#figure(image("img/gajim-http-upload.png", width: 100%), caption: [Bob отправил вложение Alice из Gajim]) <fig-gajim-http-upload>
+#shell-listing("python3 check-xmpp-client-download.py", [Загрузка файла по ссылке из истории Spark без вывода URL]) <lst-xmpp-client-download-command>
+#config-listing("outputs/workstation-xmpp-client-download.txt", "text", [Проверка файла, полученного через чат Spark]) <lst-xmpp-client-download>
 
 == Чат и вложение в Element
 
@@ -546,30 +552,8 @@ Chrome показал завершённую загрузку (@fig-matrix-file)
 
 == Наблюдение HTTP, TLS и медиатрафика
 
-Чтобы увидеть, что меняется после TLS, сначала сравнили два участка
-рабочей схемы по сценарию @lst-transport-command. Запрос
-`GET /_matrix/client/versions` не требовал аутентификации.
-На GW команда обращалась к внутреннему HTTP-порту IM
-8088; на WORKSTATION — к внешнему HTTPS-порту GW 443. Фильтр включает
-локальный порт 45987, чтобы исключить трафик других клиентов. Оба запроса
-вернули HTTP 200. На внутреннем участке захват показывает путь запроса и
-ответ JSON. На внешнем участке читаются SNI и служебные поля TLS, но путь
-запроса и JSON находятся внутри зашифрованных записей.
-Съёмка сравнивает два участка действующей схемы. Для эксперимента внешний
-порт без TLS не открывался.
-
-#config-listing("commands/check-transport.sh", "bash", [Захват внутреннего HTTP и внешнего TLS]) <lst-transport-command>
-
-#let trace(file) = {
-  let rows = read(file).split("\n").filter(line => not line.starts-with("Running as") and not line.starts-with("/tmp/"))
-  raw(rows.join("\n").replace(", Application Data, Application Data", ",\n   Application Data, Application Data"), lang: "text", block: true)
-}
-
-#figure(trace("outputs/gw-transport-http.txt"), caption: [Внутренний HTTP: GW, интерфейс ens4, отдельный запрос к IM]) <lst-http-trace>
-#figure(trace("outputs/workstation-transport-tls.txt"), caption: [Внешний TLS: WORKSTATION, интерфейс ens3, отдельный запрос к GW]) <lst-tls-trace>
-
-Затем повторили сравнение на одном маршруте по сценарию
-@lst-same-route-command. При неизменных имени, порте, URI и сервере
+Для сравнения HTTP и TLS запустили один маршрут в двух режимах
+(@lst-same-route-command). При неизменных имени, порте, URI и сервере
 разницу в захвате можно отнести к TLS. Временный nginx на GW слушал
 `127.0.0.1:18443`. В обоих запусках сохранены имя
 `matrix-control.lab.local`, путь `/_matrix/client/versions` и сервер
@@ -586,9 +570,19 @@ HTTP 200 с одинаковым JSON; URI должен был остаться 
 Подтверждена конфиденциальность пути и ответа на входном участке
 контрольного маршрута. После опыта порт 18443 больше не слушал.
 
-#config-listing("commands/check-same-route-tls.sh", "bash", [Два последовательных захвата на одном маршруте]) <lst-same-route-command>
+В рабочей схеме участок GW → IM:8088 передаёт HTTP внутри отдельного
+сегмента. Доступ от WORKSTATION идёт по HTTPS через GW:443.
 
-#figure(trace("outputs/gw-same-route-tls.txt"), caption: [Десять кадров HTTP и десять кадров TLS 1.3 на том же маршруте]) <lst-same-route-result>
+#let trace(file) = {
+  let rows = read(file).split("\n").filter(line => not line.starts-with("Running as") and not line.starts-with("/tmp/"))
+  raw(rows.join("\n").replace(", Application Data, Application Data", ",\n   Application Data, Application Data"), lang: "text", block: true)
+}
+
+#shell-listing("sudo bash /tmp/sa7-check-same-route-tls.sh", [Два последовательных захвата на одном маршруте]) <lst-same-route-command>
+
+#block(breakable: false)[
+  #figure(trace("outputs/gw-same-route-tls.txt"), caption: [Десять кадров HTTP и десять кадров TLS 1.3 на том же маршруте]) <lst-same-route-result>
+]
 #terminal-shot("img/gw-same-route-tls.png", [GW: видимость URI до и после TLS и совпадение SHA-256 тел ответа]) <fig-same-route>
 
 === Проверка медиатранспорта
@@ -667,7 +661,11 @@ BOSH и Direct TLS. На IM настроили JSON-ответ Matrix discovery,
   "sudo bash /tmp/sa7-check-public-tls.sh\nbash /tmp/sa7-check-proxy-routes.sh\nbash /tmp/sa7-check-tls-trust-control.sh",
   [Проверки сертификата, маршрутов и подмены сертификата в контрольном опыте],
 ) <lst-proxy-audit>
-#config-listing("outputs/workstation-public-tls.txt", "text", [Сертификат и ответ Matrix discovery]) <lst-public-tls>
+#config-listing(
+  "outputs/workstation-public-tls.txt", "text",
+  [Сертификат и ответ Matrix discovery: строки измерения],
+  keep: line => line.starts-with(regex("subject=|issuer=|notBefore=|notAfter=|X509v3 Subject|    DNS:|Verify return code:|\\* SSL connection|\\*  subjectAltName:|> GET|HTTP 200; TLS verify:")),
+) <lst-public-tls>
 #figure(image("img/workstation-proxy-trust.png", width: 100%), caption: [Проверка итоговых маршрутов nginx и отказ для недоверенного сертификата]) <fig-proxy-trust>
 
 == Сигнализация при недоступном медиаканале
@@ -721,15 +719,13 @@ TTL и удаление участников по back-channel и webhook огр
 
 == Нагрузка на SFU
 
-На RTC подняли временный LiveKit 1.13.11 на loopback. `lk` 2.20.2
-в трёх запусках держал один источник VP8 профиля `low` без simulcast
-и 1, 3 или 5 подписчиков в течение 15 секунд. Каждый запуск дал
-восемь секундных замеров CPU процесса, RSS и трафика интерфейса `lo`.
-Для RTT и jitter взяли приращения гистограмм RTCP временного SFU:
-их границы задают интервалы медианы и диапазона, а не точные значения.
-Наблюдения относятся к короткой локальной нагрузке без nginx и
-внешнего сетевого пути.
+Три 15-секундных прогона `lk` 2.20.2 использовали временный LiveKit
+1.13.11 на loopback, один поток VP8 `low` без simulcast и 1, 3 или 5
+подписчиков. В каждом прогоне сняли восемь замеров CPU, RSS и трафика
+`lo`. Для RTT и jitter приведены интервалы гистограмм RTCP.
+Измерения относятся к локальному SFU без nginx.
 
+#block(breakable: false)[
 #figure(
   table(
     columns: (1.45fr, 1fr, 1fr, 1fr),
@@ -744,13 +740,18 @@ TTL и удаление участников по back-channel и webhook огр
   ),
   caption: [Нагрузка локального SFU: медианы и диапазоны],
 ) <tab-load-audit>
+]
 
 При росте с одного до пяти подписчиков суммарный битрейт вырос с 174,6 до
 882,5 кбит/с, а медиана CPU процесса — с 2,50 до 5,99% одного vCPU.
 Во всех трёх запусках измеряли рассылку одного видеопотока.
 
 #shell-listing("sudo python3 /tmp/sa7-check-livekit-load.py", [Три запуска livekit-cli с фиксированным профилем]) <lst-load-audit-command>
-#config-listing("outputs/rtc-load-audit.txt", "text", [Вывод livekit-cli и измерения SFU для 2, 4 и 6 участников]) <lst-load-audit>
+#config-listing(
+  "outputs/rtc-load-audit.txt", "text",
+  [Условия запусков и итоговые строки замеров для 2, 4 и 6 участников],
+  keep: line => line.starts-with(regex("livekit-server version|[246] participants:|│ Total  |SFU |Loopback TX:|RTCP ")),
+) <lst-load-audit>
 
 == Проверка ограничений адреса возврата OIDC
 
@@ -782,12 +783,28 @@ Keycloak вернул HTTP 400 и записал `LOGIN_ERROR` с причино
 служебные идентификаторы и учебную учётную запись; JWT, пароли и
 параметры callback в листинг не включены (@lst-log-correlation).
 
+Для текущих журналов GW nginx, IM nginx, Keycloak, Synapse, JWT и LiveKit
+проверили до 500 последних непустых записей на источник. Сценарий считал
+строки с типовыми признаками паролей, токенов, параметров OIDC callback
+и адресов почты без вывода текста. Во всех шести журналах счётчики равны
+нулю (@lst-log-field-result). Учебные псевдонимы и сетевые адреса
+в журнале используются для диагностики.
+
 #config-listing(
   "outputs/stand-log-correlation.txt",
   "text",
   [Связь журналов Keycloak, nginx, выдачи JWT и подключения LiveKit; состояние часов],
   keep: line => not line.contains("270f6d90b685bfef312b3974f4bb1017"),
 ) <lst-log-correlation>
+#shell-listing(
+  "sudo tail -n 500 /var/log/nginx/sa7-access.log | python3 check-log-fields.py\n"
+  + "sudo docker logs --tail 500 sa7-keycloak 2>&1 | python3 check-log-fields.py\n"
+  + "sudo journalctl --no-pager -u synapse -n 500 -o cat | python3 check-log-fields.py\n"
+  + "sudo journalctl --no-pager -u sa7-jwt -n 500 -o cat | python3 check-log-fields.py\n"
+  + "sudo journalctl --no-pager -u livekit -n 500 -o cat | python3 check-log-fields.py",
+  [Команды для журналов nginx на GW и IM, Keycloak и Synapse на IM, JWT и LiveKit на RTC],
+) <lst-log-field-command>
+#config-listing("outputs/stand-log-field-audit.txt", "text", [Счётчики по шести журналам]) <lst-log-field-result>
 
 #pagebreak(weak: true)
 = Конфигурации
@@ -863,7 +880,6 @@ LiveKit принимает медиа на UDP 50000–60000 и создаёт �
 #config-listing("configs/im-nftables.conf", "text", [Итоговые правила nftables IM]) <lst-im-firewall>
 #config-listing("configs/rtc-nftables.conf", "text", [Итоговые правила nftables RTC]) <lst-rtc-firewall>
 
-#pagebreak(weak: true)
 = Результаты проверок
 
 #show figure.where(kind: table): set figure.caption(position: top)
@@ -913,6 +929,7 @@ LiveKit принимает медиа на UDP 50000–60000 и создаёт �
     [Вход в Synapse по паролю без OIDC], [Отказ во входе], [HTTP 400], [Рис.~@fig-identity-checks],
     [Openfire: подключение Spark и Gajim], [Обе сессии на GW:443], [Два установленных TCP-соединения], [Лист.~@lst-native-connections],
     [Openfire: двусторонний чат], [Доставка в обе стороны], [По одному сообщению доставлено каждому клиенту], [Рис.~@fig-spark-chat, @fig-gajim-chat],
+    [Openfire: HTTP Upload], [Вложение Gajim доступно получателю Spark], [GET 200, 33 байта, SHA-256 совпала], [Рис.~@fig-gajim-http-upload, лист.~@lst-xmpp-client-download],
     [Прямое подключение к XMPP на TCP 5222], [Нет соединения], [`filtered`], [Лист.~@lst-external-ports-result],
     [nginx: HTTP на GW], [Перенаправление на HTTPS], [308, `https://matrix.lab.local/`], [Лист.~@lst-external-ports-result],
     [nginx: запрос Matrix по HTTPS], [Успех с проверкой доверия], [HTTP 200, `TLS verify: 0`], [Лист.~@lst-external-ports-result],
@@ -945,8 +962,10 @@ LiveKit принимает медиа на UDP 50000–60000 и создаёт �
     columns: (2fr, 1fr, 1fr),
     align: (left, right, right),
     table.header([*Критерий*], [*Openfire*], [*Synapse*]),
+    [Установка серверного ПО на IM, с], [46], [78],
+    [Шаги развёртывания контура], [4], [5],
     [Память службы, МиБ], [340], [94],
-    [Строки настройки], [70], [52],
+    [Строки настройки], [75], [52],
     [Проверенные клиенты], [2], [1],
     [Повторные вводы пароля после Meet], [1], [0],
     [Доставленные сообщения], [2 из 2], [2 из 2],
@@ -958,6 +977,25 @@ LiveKit принимает медиа на UDP 50000–60000 и создаёт �
 
 Для Openfire считали строки XML, свойств и настроек JVM; для Synapse —
 `homeserver.yaml`. В обоих случаях учтены пустые строки и комментарии.
+Время установки посчитали между `Starting` и `Finished` соответствующего
+сценария по журналу systemd на одной ВМ IM (@lst-install-times).
+В 46 и 78 секунд входит только успешный этап установки серверного ПО
+при уже подготовленной ВМ. Загрузку исходного образа, настройку, исправления
+после установки и запуск клиентских программ измерение не охватывает.
+
+Шагом в сравнении считали отдельное действие с проверяемым результатом.
+Для XMPP их четыре: установка Openfire, настройка сервера с LDAP,
+публикация через nginx, подключение Spark и Gajim. Для Matrix их пять:
+установка Synapse, регистрация клиента в Keycloak, настройка Synapse с
+OIDC, публикация Element и API, вход в Element. Общую подготовку ВМ,
+PostgreSQL, OpenLDAP и Keycloak в оба счётчика не включали.
+
+#shell-listing(
+  "sudo journalctl -o short-iso -u sa7-install-openfire -u sa7-install-synapse --grep='Starting|Finished|Failed to start' --no-pager",
+  [Замер времени установки по журналу systemd на IM],
+) <lst-install-times-command>
+#config-listing("outputs/im-messenger-install-times.txt", "text", [Начало и конец запусков установочных сценариев]) <lst-install-times>
+
 Из клиентов проверили Spark и Gajim для Openfire и Element Web для Synapse.
 В Element контрольная сумма SHA-256 скачанного файла совпала с исходной
 (листинг @lst-matrix-file). RTT измерялся в общем контуре LiveKit
@@ -966,8 +1004,9 @@ LiveKit принимает медиа на UDP 50000–60000 и создаёт �
 Для браузерных пользователей этого стенда, которым нужны вход после Meet
 без второго пароля и передача вложений, подходит Matrix: проверенный
 сценарий дал 0 повторных вводов пароля и 1 успешную передачу из 1.
-Openfire подходит для текстового обмена между установленными Spark и
-Gajim: оба сообщения доставлены, для входа используется пароль каталога.
+Openfire подходит для обмена между установленными Spark и Gajim:
+оба текстовых сообщения доставлены, а файл от Gajim получен через ссылку
+в Spark. Для входа используется пароль каталога.
 
 = Заключение
 
@@ -975,6 +1014,7 @@ Gajim: оба сообщения доставлены, для входа исп�
 совпал с исходным по SHA-256. Alice перешла из Meet в Element без повторного
 ввода пароля. Spark и Gajim вошли в Openfire с учётными записями OpenLDAP
 и обменялись сообщениями через Direct TLS.
+Файл от Bob в Gajim дошёл до Alice в Spark через HTTP Upload.
 
 Стенд рассчитан на один внутренний сегмент клиентов и локальный УЦ.
 RTC проверен в комнате с тремя браузерными профилями на одной ВМ:
@@ -983,6 +1023,9 @@ RTC проверен в комнате с тремя браузерными пр
 UDP 50000–60000, сигнализация — через GW.
 На внутренних участках GW → IM и GW → RTC часть прикладного трафика
 передаётся по HTTP; защищённость этих участков зависит от изоляции сети.
+При назначенных 6 ГиБ на IM и 4 ГиБ на RTC проверен основной сценарий.
+Серия из шести участников измеряет локальную рассылку одного потока SFU.
+Параллельная работа шести браузеров через внешний шлюз не измерялась.
 
 = Источники
 
@@ -992,3 +1035,12 @@ UDP 50000–60000, сигнализация — через GW.
 + Keycloak. #link("https://www.keycloak.org/docs/latest/server_admin/")[Server Administration Guide].
 + LiveKit. #link("https://docs.livekit.io/frontends/reference/tokens-grants/")[Access tokens and grants].
 + RFC 8825. #link("https://www.rfc-editor.org/rfc/rfc8825")[Overview: Real-Time Protocols for Browser-Based Applications].
++ XMPP Standards Foundation. #link("https://xmpp.org/extensions/xep-0363.html")[XEP-0363: HTTP File Upload].
++ Ignite Realtime. #link("https://www.igniterealtime.org/projects/openfire/plugin-archive.jsp?plugin=httpfileupload")[Openfire HTTP File Upload Plugin].
+
+= Материалы стенда
+
+Сценарии установки, настройки и проверок хранятся в каталогах
+`SA/lab7/commands/` и `SA/lab7/tools/`. Расширенные журналы и исходные
+результаты измерений находятся в `SA/lab7/outputs/`.
+#link("https://github.com/HotHeadd/pnet-labs")[Репозиторий стенда], ветка `sa-7`.

@@ -1,0 +1,4 @@
+XMPP discovery: httpfileupload.xmpp.lab.local
+Slot origin: https://xmpp-upload.lab.local/httpfileupload/
+PUT 201
+GET 200 identical: True

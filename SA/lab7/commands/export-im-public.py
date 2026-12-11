@@ -22,7 +22,11 @@ for name,path in {
  files[name]=safe(text)
 # HMAC-derived Synapse secrets не совпадают с исходными секретами.
 files['synapse-homeserver.yaml']=re.sub(r'(?m)^((?:macaroon_secret_key|form_secret):).*$',r'\1 "[server-only secret]"',files['synapse-homeserver.yaml'])
-query="SELECT name,propvalue FROM ofproperty WHERE name ~ '^(xmpp[.]|ldap[.]|provider[.]|admin[.]|httpbind[.]|sasl[.])' AND name !~* '(password|keypass|trustpass|secret|encryption)' ORDER BY name"
+query="SELECT name,propvalue FROM ofproperty WHERE name ~ '^(xmpp[.]|ldap[.]|provider[.]|admin[.]|httpbind[.]|sasl[.]|plugin[.]httpfileupload[.])' AND name !~* '(password|keypass|trustpass|secret|encryption)' ORDER BY name"
 r=subprocess.run(['sudo','-u','postgres','psql','-X','-A','-t','-d','openfire','-c',query],capture_output=True,text=True,check=True)
-files['openfire-properties.txt']=safe(r.stdout)
+files['openfire-properties.txt']=re.sub(
+    r'(?m)^xmpp\.muc\.masterkey\|[^\n]*',
+    'xmpp.muc.masterkey|[server-only secret]',
+    safe(r.stdout),
+)
 print(json.dumps(files))

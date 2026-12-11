@@ -33,7 +33,8 @@
 
 | Сценарий | Результат |
 |---|---|
-| Spark ↔ Gajim через `xmpp-tcp.lab.local:443` | Текст доставляется в обе стороны; передача файла не согласована |
+| Spark ↔ Gajim через `xmpp-tcp.lab.local:443` | Текст доставляется в обе стороны |
+| XMPP HTTP Upload с WORKSTATION | Gajim отправил файл в Spark; скачано 33 байта с совпадением SHA-256 |
 | Meet → Element в одном профиле | Действующая сессия Keycloak не требует повторного пароля |
 | Alice ↔ Bob в Element | Два сообщения, файл 57 байт; исходная и полученная SHA-256 равны |
 | LiveKit: три участника, захват одного окна, data-канал | Получатель видит окно и получает проверочную строку |
@@ -46,3 +47,12 @@
 Сценарии лежат в `../commands/`, подтверждения — в `../img/` и `../outputs/`.
 Команды с доступом к сервисным параметрам выполняются внутри
 настроенной ВМ; пароли и закрытые ключи из её файлов не экспортируются.
+
+Для повторной установки HTTP Upload скачать официальный
+[httpfileupload.jar 1.5.0](https://www.igniterealtime.org/projects/openfire/plugins/1.5.0/httpfileupload.jar),
+передать его на IM как `/tmp/sa7-httpfileupload-1.5.0.jar` и выполнить
+`commands/install-xmpp-upload.sh` от root. Скрипт проверяет SHA-256.
+Имя `xmpp-upload.lab.local` разрешается в GW и входит в SAN его
+сертификата УЦ СА7. Итоговые конфигурации GW и IM содержат маршрут
+`/httpfileupload/`. Проверка выполняется сценарием
+`commands/check-xmpp-upload.py` от root на WORKSTATION.

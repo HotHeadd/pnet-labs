@@ -74,7 +74,7 @@
     </g>
     <g font-size="17">
       <text x="16" y="592">matrix.lab.local — API и файлы; sso.lab.local — OIDC; xmpp.lab.local — BOSH → IM:8088</text>
-      <text x="16" y="617">xmpp-tcp.lab.local — Direct TLS → IM:5223</text>
+      <text x="16" y="617">xmpp-tcp.lab.local — Direct TLS → IM:5223; xmpp-upload.lab.local — файлы → IM:5280</text>
       <text x="16" y="642">rtc.lab.local — Meet → RTC:3000, выдача JWT → RTC:8080, сигнализация → RTC:7880</text>
       <text x="16" y="667">GW:80 → HTTPS. TLS завершается на GW. Медиа идёт непосредственно к RTC.</text>
       <text x="16" y="692">SSH к серверам разрешён только с PNETLab: 192.168.15.128.</text>

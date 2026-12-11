@@ -18,6 +18,10 @@ ldap.searchFilter|(objectClass=inetOrgPerson)
 ldap.sslEnabled|true
 ldap.subTreeSearch|true
 ldap.usernameField|uid
+plugin.httpfileupload.announcedWebHost|xmpp-upload.lab.local
+plugin.httpfileupload.announcedWebPort|443
+plugin.httpfileupload.announcedWebProtocol|https
+plugin.httpfileupload.maxFileSize|10485760
 provider.auth.className|org.jivesoftware.openfire.ldap.LdapAuthProvider
 provider.group.className|org.jivesoftware.openfire.ldap.LdapGroupProvider
 provider.user.className|org.jivesoftware.openfire.ldap.LdapUserProvider
@@ -25,7 +29,7 @@ sasl.mechs|PLAIN
 xmpp.auth.anonymous|false
 xmpp.client.tls.policy|required
 xmpp.domain|xmpp.lab.local
-xmpp.muc.masterkey|d6c54876f51608f2654e508e8a1339cec9c244523e3feb5048ee133a346a4bb5a60d4b6a50b5d27dfa4c65c6188b0341f70f59639f3ab122379453bbce64598085010ace485f116d2ffbd87885f321e34dccc99cb811391fb053ec2bf4b969ce1d0761f54bccce29a5d56f872cfbc73b4a255934137cfb8ea7f17cc4bc15719055c074e54d8578090b93915c482938b0f8d3ff35739f3cb18ce42ac242c50696d226c790f530b34fbc056151b7018ecad3c49d4e764f64adc04864ca174c8e565dfa78f2c09140be7126cd6c1a909e49
+xmpp.muc.masterkey|[server-only secret]
 xmpp.server.socket.port|5269
 xmpp.socket.plain.port|5222
 xmpp.socket.ssl.active|true

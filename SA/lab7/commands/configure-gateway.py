@@ -56,13 +56,13 @@ common='''        proxy_set_header Host $host;
 '''
 server='''server {
     listen 80;
-    server_name xmpp.lab.local xmpp-tcp.lab.local matrix.lab.local rtc.lab.local sso.lab.local;
+    server_name xmpp.lab.local xmpp-tcp.lab.local xmpp-upload.lab.local matrix.lab.local rtc.lab.local sso.lab.local;
     return 308 https://$host$request_uri;
 }
 server {
     listen 127.0.0.1:8443 ssl proxy_protocol;
     http2 on;
-    server_name xmpp.lab.local matrix.lab.local rtc.lab.local sso.lab.local;
+    server_name xmpp.lab.local xmpp-upload.lab.local matrix.lab.local sso.lab.local;
     ssl_certificate /opt/sa7/tls/gw.crt;
     ssl_certificate_key /opt/sa7/tls/gw.key;
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -70,6 +70,17 @@ server {
     error_log /var/log/nginx/sa7-error.log warn;
     add_header X-Request-ID $request_id always;
     client_max_body_size 50m;
+    location ^~ /httpfileupload/ {
+        proxy_pass http://10.70.20.20:8088;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_http_version 1.1;
+        client_max_body_size 10m;
+        access_log off;
+        error_log /dev/null crit;
+    }
     location / {
         proxy_pass http://10.70.20.20:8088;
 '''+common+'''    }
@@ -105,9 +116,6 @@ rtc='''server {
 '''+common+'''    }
 }
 '''
-# rtc имеет отдельный server с маршрутами, не повторяем имя в общем блоке.
-server=server.replace('server_name xmpp.lab.local matrix.lab.local rtc.lab.local sso.lab.local;',
-                      'server_name xmpp.lab.local matrix.lab.local sso.lab.local;')
 (root/'sites-available/sa7').write_text(server+rtc)
 link=root/'sites-enabled/sa7'
 if not link.exists():link.symlink_to(root/'sites-available/sa7')

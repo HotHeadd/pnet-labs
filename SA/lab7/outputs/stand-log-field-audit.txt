@@ -1,0 +1,6 @@
+GW nginx: records: 8 callback_query=0 credentials=0 bearer_or_jwt=0 email_like=0
+IM nginx: records: 5 callback_query=0 credentials=0 bearer_or_jwt=0 email_like=0
+Keycloak: records: 48 callback_query=0 credentials=0 bearer_or_jwt=0 email_like=0
+Synapse: records: 459 callback_query=0 credentials=0 bearer_or_jwt=0 email_like=0
+JWT: records: 122 callback_query=0 credentials=0 bearer_or_jwt=0 email_like=0
+LiveKit: records: 500 callback_query=0 credentials=0 bearer_or_jwt=0 email_like=0

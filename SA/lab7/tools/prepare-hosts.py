@@ -16,7 +16,7 @@ def main():
         if (images/('linux-sa7-'+name)).exists():
             raise SystemExit('Уже существует linux-sa7-'+name)
     key=Path('/root/.ssh/id_rsa_dy.pub').read_text().strip()
-    public=['xmpp.lab.local','xmpp-tcp.lab.local','matrix.lab.local',
+    public=['xmpp.lab.local','xmpp-tcp.lab.local','xmpp-upload.lab.local','matrix.lab.local',
             'rtc.lab.local','sso.lab.local']
     for name,management,size,nics in NODES:
         image=images/('linux-sa7-'+name)

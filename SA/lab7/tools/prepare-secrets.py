@@ -34,7 +34,7 @@ ca_config.write_text('[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=n
 if not (pki/'ca.crt').exists():
     run(['req','-x509','-nodes','-newkey','rsa:3072','-days','365',
         '-keyout','ca.key','-out','ca.crt','-config',str(ca_config)])
-for node,dns in [('gw',['xmpp.lab.local','xmpp-tcp.lab.local','matrix.lab.local',
+for node,dns in [('gw',['xmpp.lab.local','xmpp-tcp.lab.local','xmpp-upload.lab.local','matrix.lab.local',
                          'rtc.lab.local','sso.lab.local']),
                  ('im',['xmpp.lab.local','xmpp-tcp.lab.local','directory.sa7.test','im.sa7.test'])]:
     if (pki/(node+'.crt')).exists():

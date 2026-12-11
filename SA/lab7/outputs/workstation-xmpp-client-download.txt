@@ -1,0 +1,4 @@
+Spark attachment link in Bob transcript: True
+GET 200 bytes 33
+source sha256: 4b08c0e468081fbd16f5a32e021d343d53b1b49edf7fb7678d32c40daf5e0fd2
+received sha256: 4b08c0e468081fbd16f5a32e021d343d53b1b49edf7fb7678d32c40daf5e0fd2
