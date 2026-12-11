@@ -143,10 +143,7 @@ active обоих агентов (@panel-agents). На SOC nftables разреш
 и `check_all="yes"`;
 архив журнала агента на WEB подтверждает постановку `/opt/soc8` под мониторинг
 и завершение исходного сканирования 9 декабря 2026 г. в 16:43:24 UTC (сообщение 6009).
-Записи из `ossec-09.log.gz` сохранены в `outputs/fim-initial-scan.txt` и показаны на рисунке
-@fim-initial-scan.
-
-#console-shot("img/confirm-fim-initial-scan.png", [WEB: исходное сканирование FIM, архив журнала агента], 225) <fim-initial-scan>
+Первичные записи из `ossec-09.log.gz` сохранены в `outputs/fim-initial-scan.txt`.
 
 #listing([WEB: /etc/nginx/conf.d/soc8.conf], read("configs/soc8.conf")) <lst-nginx>
 
@@ -238,7 +235,7 @@ srcip 10.81.0.30); 100812 — отметка готовности операто
 строки разделены по границам чтения файла, а не по меткам Wazuh. На рисунке @stage2-nginx
 показаны все 11 строк в порядке опытов: 1–2, 3–5, 6–8 и 9–11. В
 `outputs/stage2-confirmation.json` сохранены байтовые границы, строки каждой серии и
-соответствующие оповещения в окне наблюдения, включая их id и метки Wazuh (@stage2-wazuh).
+соответствующие оповещения в окне наблюдения, включая их id и метки Wazuh.
 
 #let stage2 = json("outputs/stage2-confirmation.json")
 #let stage2-result(index) = {
@@ -285,7 +282,6 @@ CLIENT и не дополнил его серию: `same_srcip` и ограни�
 #console-shot("img/confirm-stage2-3-client.png", [Опыт 3: коды ответов и пауза 80 с перед третьим запросом], 350) <stage2-client-3>
 #console-shot("img/confirm-stage2-4-client.png", [Опыт 4: три запроса CLIENT в пределах окна], 300) <stage2-client-4>
 #console-shot("img/confirm-stage2-nginx.png", [WEB: 11 последовательных первичных записей nginx для четырёх опытов], 270) <stage2-nginx>
-#console-shot("img/confirm-stage2-wazuh.png", [SOC: время, id, номер правила и адрес источника для 11 оповещений четырёх опытов], 350) <stage2-wazuh>
 
 Панель @panel-100811-events показывает оповещения 100811 первоначальных опытов за
 9 декабря. Панель отображает UTC+3: например, 17:27:59.458 UTC соответствует 20:27:59.458.
