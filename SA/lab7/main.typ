@@ -280,15 +280,13 @@ OIDC и back-channel logout настроены по #link("https://element-hq.gi
 
 === Проверка адреса возврата OIDC
 
-Проверили защиту адреса возврата и отказ в обходе OIDC
-(@lst-identity-checks). Как ожидалось, зарегистрированный callback вернул
-форму входа и 200, `/not-a-callback` — 400 с `Invalid parameter:
-redirect_uri`. Локальный вход Synapse через `m.login.password` вернул 400
-(@fig-identity-checks).
+С WORKSTATION проверили адрес возврата Keycloak и попытку входа
+в Synapse по паролю. При зарегистрированном адресе Keycloak вернул
+HTTP 200 и форму входа, а при `/not-a-callback` — HTTP 400 с ошибкой
+`Invalid parameter: redirect_uri`. Запрос `m.login.password` к Synapse
+также получил HTTP 400 (рис.~@fig-identity-checks).
 
 #figure(image("img/workstation-identity-boundaries.png", width: 100%), caption: [Отказ локального входа Synapse и проверка OIDC callback]) <fig-identity-checks>
-
-#shell-listing("bash commands/check-identity-boundaries.sh", [Проверка входа в Synapse и адреса возврата Keycloak с WORKSTATION]) <lst-identity-checks>
 
 == Общий внешний TLS-порт
 
