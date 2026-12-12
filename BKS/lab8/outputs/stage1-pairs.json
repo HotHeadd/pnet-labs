@@ -1,0 +1,193 @@
+{
+  "eve": {
+    "timestamp": "2026-12-12T08:51:32.150647+0000",
+    "flow_id": 1170200909022125,
+    "in_iface": "ens3",
+    "event_type": "alert",
+    "src_ip": "10.81.0.30",
+    "src_port": 48110,
+    "dest_ip": "10.81.0.20",
+    "dest_port": 80,
+    "proto": "TCP",
+    "ip_v": 4,
+    "pkt_src": "wire/pcap",
+    "tx_id": 0,
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000503,
+      "rev": 1,
+      "signature": "BKS5 administrative path request",
+      "category": "Potential Corporate Privacy Violation",
+      "severity": 1
+    },
+    "ts_progress": "request_complete",
+    "tc_progress": "response_complete",
+    "http": {
+      "hostname": "10.81.0.20",
+      "url": "/wp-admin/",
+      "http_user_agent": "curl/7.81.0",
+      "http_content_type": "text/html",
+      "http_method": "GET",
+      "protocol": "HTTP/1.1",
+      "status": 404,
+      "length": 162
+    },
+    "app_proto": "http",
+    "direction": "to_server",
+    "flow": {
+      "pkts_toserver": 4,
+      "pkts_toclient": 3,
+      "bytes_toserver": 355,
+      "bytes_toclient": 532,
+      "start": "2026-12-12T08:51:32.141386+0000",
+      "src_ip": "10.81.0.30",
+      "dest_ip": "10.81.0.20",
+      "src_port": 48110,
+      "dest_port": 80
+    }
+  },
+  "nginx": "SOC8 peer=10.81.0.30 uri=/soc8/start",
+  "journald": {
+    "identifier": "soc8-op",
+    "message": "baseline ready stage1-085129"
+  },
+  "alerts": {
+    "86601": {
+      "timestamp": "2026-12-12T08:51:33.901+0000",
+      "rule": {
+        "level": 3,
+        "description": "Suricata: Alert - BKS5 administrative path request",
+        "id": "86601",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "ids",
+          "suricata"
+        ]
+      },
+      "agent": {
+        "id": "002",
+        "name": "ids-lab",
+        "ip": "10.80.0.40"
+      },
+      "manager": {
+        "name": "hq-fw"
+      },
+      "id": "1797065493.3720",
+      "decoder": {
+        "name": "json"
+      },
+      "data": {
+        "timestamp": "2026-12-12T08:51:32.150647+0000",
+        "flow_id": "1170200909022125.000000",
+        "in_iface": "ens3",
+        "event_type": "alert",
+        "src_ip": "10.81.0.30",
+        "src_port": "48110",
+        "dest_ip": "10.81.0.20",
+        "dest_port": "80",
+        "proto": "TCP",
+        "ip_v": "4",
+        "pkt_src": "wire/pcap",
+        "tx_id": "0",
+        "alert": {
+          "action": "allowed",
+          "gid": "1",
+          "signature_id": "1000503",
+          "rev": "1",
+          "signature": "BKS5 administrative path request",
+          "category": "Potential Corporate Privacy Violation",
+          "severity": "1"
+        },
+        "ts_progress": "request_complete",
+        "tc_progress": "response_complete",
+        "http": {
+          "hostname": "10.81.0.20",
+          "url": "/wp-admin/",
+          "http_user_agent": "curl/7.81.0",
+          "http_content_type": "text/html",
+          "http_method": "GET",
+          "protocol": "HTTP/1.1",
+          "status": "404",
+          "length": "162"
+        },
+        "app_proto": "http",
+        "direction": "to_server",
+        "flow": {
+          "pkts_toserver": "4",
+          "pkts_toclient": "3",
+          "bytes_toserver": "355",
+          "bytes_toclient": "532",
+          "start": "2026-12-12T08:51:32.141386+0000",
+          "src_ip": "10.81.0.30",
+          "dest_ip": "10.81.0.20",
+          "src_port": "48110",
+          "dest_port": "80"
+        }
+      },
+      "location": "/var/log/suricata/eve.json"
+    },
+    "100813": {
+      "timestamp": "2026-12-12T08:51:35.419+0000",
+      "rule": {
+        "level": 3,
+        "description": "SOC8: стартовый HTTP-запрос",
+        "id": "100813",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "soc8"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "web-lab",
+        "ip": "10.80.0.20"
+      },
+      "manager": {
+        "name": "hq-fw"
+      },
+      "id": "1797065495.5772",
+      "full_log": "SOC8 peer=10.81.0.30 uri=/soc8/start",
+      "decoder": {
+        "name": "soc8-http"
+      },
+      "data": {
+        "srcip": "10.81.0.30",
+        "url": "/soc8/start"
+      },
+      "location": "/var/log/nginx/soc8.log"
+    },
+    "100812": {
+      "timestamp": "2026-12-12T08:51:37.453+0000",
+      "rule": {
+        "level": 3,
+        "description": "SOC8: оператор подтвердил готовность",
+        "id": "100812",
+        "firedtimes": 1,
+        "mail": false,
+        "groups": [
+          "soc8"
+        ]
+      },
+      "agent": {
+        "id": "001",
+        "name": "web-lab",
+        "ip": "10.80.0.20"
+      },
+      "manager": {
+        "name": "hq-fw"
+      },
+      "id": "1797065497.10825",
+      "full_log": "Dec 12 08:51:36 hq-fw soc8-op[15104]: baseline ready stage1-085129",
+      "predecoder": {
+        "program_name": "soc8-op",
+        "timestamp": "Dec 12 08:51:36",
+        "hostname": "hq-fw"
+      },
+      "decoder": {},
+      "location": "journald"
+    }
+  }
+}
