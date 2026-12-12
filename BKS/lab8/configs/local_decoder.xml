@@ -1,0 +1,5 @@
+<decoder name="soc8-http">
+  <prematch>^SOC8 peer=</prematch>
+  <regex type="pcre2">^SOC8 peer=(\S+) uri=(\S+)$</regex>
+  <order>srcip,url</order>
+</decoder>

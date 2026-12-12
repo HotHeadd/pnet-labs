@@ -1,0 +1,5 @@
+network:
+  version: 2
+  bridges:
+    br0:
+      link-local: []

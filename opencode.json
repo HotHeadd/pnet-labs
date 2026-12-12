@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "pnetlab": {
+        "type": "local",
+        "command": ["sh", "tools/pnet-mcp.sh"],
+        "protocol": "legacy"
+      }
+    }
+  }
+}

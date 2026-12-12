@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 353">
+  <rect width="900" height="353" fill="white"/>
+  <g fill="none" stroke-width="3">
+    <path d="M214 73H330 M570 73H686" stroke="#333"/>
+    <path d="M450 128V205 M786 128V205 M618 205V257 M262 205H881" stroke="#555"/>
+  </g>
+  <g fill="#f4f4f4" stroke="#333" stroke-width="2">
+    <rect x="14" y="20" width="200" height="108" rx="8"/>
+    <rect x="330" y="20" width="240" height="108" rx="8"/>
+    <rect x="686" y="20" width="200" height="108" rx="8"/>
+  </g>
+  <rect x="488" y="257" width="260" height="82" rx="8" fill="#e8e8e8" stroke="#555" stroke-width="2"/>
+  <g fill="#555">
+    <circle cx="450" cy="205" r="4"/>
+    <circle cx="618" cy="205" r="4"/>
+    <circle cx="786" cy="205" r="4"/>
+  </g>
+  <g fill="#222" font-family="sans-serif" text-anchor="middle">
+    <g font-size="22" font-weight="bold">
+      <text x="114" y="52">CLIENT</text>
+      <text x="450" y="52">IDS / Suricata</text>
+      <text x="786" y="52">WEB / nginx</text>
+      <text x="618" y="289">SOC / Wazuh</text>
+    </g>
+    <g font-size="18">
+      <text x="114" y="81">ens3</text>
+      <text x="114" y="108">10.81.0.30/24</text>
+      <text x="450" y="81">ens3 — br0 — ens4</text>
+      <text x="450" y="108">захват на ens3</text>
+      <text x="786" y="81">ens4</text>
+      <text x="786" y="108">10.81.0.20/24</text>
+      <text x="272" y="60">NET-A</text>
+      <text x="628" y="60">NET-B</text>
+      <text x="618" y="317">ens3 · 10.80.0.10/24</text>
+    </g>
+    <g fill="#444" font-size="17">
+      <text x="462" y="159" text-anchor="start">ens5 · 10.80.0.40/24</text>
+      <text x="774" y="159" text-anchor="end">ens3 · 10.80.0.20/24</text>
+      <text x="262" y="189" text-anchor="start" font-weight="bold">MGMT 10.80.0.0/24</text>
+      <text x="604" y="232" text-anchor="end">Wazuh: TCP 1514 и 1515</text>
+    </g>
+  </g>
+</svg>
