@@ -1,0 +1,33 @@
+/tmp/sa7-check-installation.sh: OK
+sa7-im
+status: done
+lo               UNKNOWN        127.0.0.1/8 
+ens3             UP             10.70.20.20/24 
+ens4             UP             192.168.15.242/24 
+running
+    PID     ELAPSED COMMAND
+    815       00:33 unattended-upgr
+python3-venv  not-installed
+/var/log/sa7-install-im.log
+dpkg-query: no packages found matching slapd
+dpkg-query: no packages found matching ldap-utils
+dpkg-query: no packages found matching postgresql-16
+dpkg-query: no packages found matching nginx
+dpkg-query: no packages found matching openjdk-17-jre-headless
+dpkg-query: no packages found matching docker.io
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/libwsutil15t64_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/libwiretap14t64_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/libwireshark17t64_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/n/nginx/nginx-common_1.24.0-2ubuntu7.21_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/n/nginx/nginx_1.24.0-2ubuntu7.21_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/o/openjdk-17/openjdk-17-jre-headless_17.0.21.1%2b2-1%7e24.04.1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/p/postgresql-16/postgresql-client-16_16.15-0ubuntu0.24.04.1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/main/p/postgresql-16/postgresql-16_16.15-0ubuntu0.24.04.1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/p/python-pip/python3-pip-whl_24.0%2bdfsg-1ubuntu1.3_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/main/p/psycopg2/python3-psycopg2_2.9.9-1build1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/s/setuptools/python3-setuptools-whl_68.1.2-2ubuntu1.2_all.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/p/python3.12/python3.12-venv_3.12.3-1ubuntu0.17_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/p/python3-defaults/python3-venv_3.12.3-0ubuntu2.1_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/wireshark-common_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Failed to fetch https://archive.ubuntu.com/ubuntu/pool/universe/w/wireshark/tshark_4.2.2-1.1build3_amd64.deb  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 91.189.92.22 443]
+E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?

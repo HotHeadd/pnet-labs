@@ -36,16 +36,20 @@
    git clone https://github.com/omichelbraga/pnetlab-mcp-server ~/mcp/pnetlab-mcp-server
    cd ~/mcp/pnetlab-mcp-server && python3 -m venv .venv && .venv/bin/pip install -e .
    ```
-4. Креды: `cp mcp-creds.example.json mcp-creds.json` и вписать пароли четырёх `*_pc`.
+4. Скопировать `mcp-creds.example.json` в `mcp-creds.json` и вписать пароль своего `*_pc`.
    **Репозиторий публичный:** `mcp-creds.json` в `.gitignore`, не добавлять его в git (`git add -f`) и не вписывать пароли в шаблон.
-   Свой аккаунт выбрать один раз: `tools/pnet-helper.py use <ваш *_pc>` (затем переподключить MCP в своём клиенте; в Claude Code: `/mcp` → pnetlab → Reconnect).
+   Записать имя своего `*_pc` первой строкой в локальный файл `.pnet-account`. Если клиент уже запущен,
+   после смены аккаунта запустить Codex CLI заново или переподключить `pnetlab` через `/mcps` в OpenCode.
 5. MCP запускается через `tools/pnet-mcp.sh` из venv `~/mcp/pnetlab-mcp-server/.venv`
    (другое место — переменная `PNETLAB_MCP_PY=<venv>/bin/python`). На Windows без `sh` — локально заменить команду на
    `<venv>\Scripts\python.exe tools\pnet-mcp.py` и не коммитить.
-6. Открыть выбранный клиент в корне репозитория и разрешить MCP-сервер `pnetlab`.
-    Claude Code использует `.mcp.json`, OpenCode 2 — `opencode.json`; оба запускают одну обёртку `tools/pnet-mcp.sh`.
-    В OpenCode подключение видно в `/mcps` или через `opencode mcp list`. GLM или GPT можно выбрать через `/models`.
-   Общие инструкции — корневой `AGENTS.md` и `AGENTS.md` выбранной лабы. `CLAUDE.md` только направляет к ним.
+6. Запускать клиент из корня репозитория (или своего worktree).
+   - **Codex CLI:** подтвердить доверие к проекту, чтобы загрузился `.codex/config.toml`. Проверить `codex mcp list`;
+     в интерактивной сессии список серверов доступен через `/mcp`.
+   - **OpenCode:** `.opencode/opencode.json` запускает ту же обёртку. Проверить `opencode mcp list` или `/mcps`.
+
+   Для работы из отдельного worktree локальные `mcp-creds.json` и `.pnet-account` нужны и в его корне.
+   Общие инструкции — корневой `AGENTS.md` и `AGENTS.md` выбранной лабы.
    В других клиентах подключить ту же обёртку и явно дать ассистенту прочитать эти файлы.
 7. Только для публикации Linux/Windows-узлов в образы: свой SSH-ключ на сервер (один раз, пароль root — у команды, вне git):
    `ssh-copy-id -i ~/.ssh/id_ed25519.pub root@100.100.57.19`. Без него можно работать, но не публиковать.

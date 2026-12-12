@@ -1,0 +1,16 @@
+/tmp/sa7-configure-firewall.py: OK
+Created symlink /etc/systemd/system/sysinit.target.wants/nftables.service → /usr/lib/systemd/system/nftables.service.
+table inet sa7 {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iifname "lo" accept
+		ct state invalid drop
+		ct state established,related accept
+		ip protocol icmp accept
+		ip6 nexthdr ipv6-icmp accept
+		ip saddr 192.168.15.128 tcp dport 22 accept
+		ip saddr 10.70.20.10 tcp dport { 5222, 5223, 5269, 5280, 8088 } accept
+		counter packets 0 bytes 0 drop
+	}
+}
+sa7-im firewall applied; Docker tables preserved

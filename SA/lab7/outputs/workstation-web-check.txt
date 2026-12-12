@@ -1,0 +1,4 @@
+SSO 200
+Element 200
+Openfire 200
+External-5222-closed

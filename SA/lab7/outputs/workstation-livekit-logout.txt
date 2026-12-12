@@ -1,0 +1,9 @@
+Browser tab opened
+Browser tab opened
+{"issue": 200, "beforeLogout": 200, "requestId": "282b1375f646c78a24e1456057e93763"}
+"OIDC logout started"
+After logout, before JWT expiry: {"ssoSession": 401, "tokenValidation": 200}
+After JWT expiry: {"ssoSession": 401, "tokenValidation": 200}
+Follow-up validation with cache disabled:
+{"ttl": 120, "nowMinusExp": 42, "status": 200, "cache": null}
+{"ttl": 120, "nowMinusExp": 88, "status": 401}

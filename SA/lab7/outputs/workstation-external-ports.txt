@@ -1,0 +1,42 @@
+/tmp/sa7-check-external-ports.sh: OK
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-04 17:07 MSK
+Nmap scan report for 192.168.15.241
+Host is up (0.0018s latency).
+
+PORT     STATE    SERVICE
+80/tcp   open     http
+443/tcp  open     https
+5222/tcp filtered xmpp-client
+5269/tcp filtered xmpp-server
+5280/tcp filtered xmpp-bosh
+8088/tcp filtered radan-http
+
+Nmap done: 1 IP address (1 host up) scanned in 1.35 seconds
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-04 17:07 MSK
+Nmap scan report for 192.168.15.242
+Host is up.
+
+PORT     STATE    SERVICE
+5222/tcp filtered xmpp-client
+5223/tcp filtered hpvirtgrp
+5269/tcp filtered xmpp-server
+5280/tcp filtered xmpp-bosh
+5432/tcp filtered postgresql
+8008/tcp filtered http
+8080/tcp filtered http-proxy
+8088/tcp filtered radan-http
+
+Nmap done: 1 IP address (1 host up) scanned in 3.04 seconds
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-04 17:07 MSK
+Nmap scan report for 192.168.15.243
+Host is up.
+
+PORT     STATE    SERVICE
+3000/tcp filtered ppp
+7880/tcp filtered pss
+7881/tcp filtered unknown
+8080/tcp filtered http-proxy
+
+Nmap done: 1 IP address (1 host up) scanned in 3.16 seconds
+GW HTTP redirect: 308 -> https://matrix.lab.local/
+Matrix HTTPS: 200; TLS verify: 0

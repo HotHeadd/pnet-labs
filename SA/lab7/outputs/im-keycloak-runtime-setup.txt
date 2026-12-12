@@ -1,0 +1,3 @@
+/tmp/sa7-configure-keycloak-runtime.py: OK
+sa7-keycloak quay.io/keycloak/keycloak:26.8.2 Up 40 seconds
+Keycloak discovery HTTP 200; issuer: https://sso.lab.local/realms/master

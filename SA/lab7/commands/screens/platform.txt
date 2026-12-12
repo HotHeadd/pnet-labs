@@ -1,0 +1,6 @@
+sudo setfont -C /dev/tty1 /usr/share/consolefonts/Uni2-TerminusBold24x12.psf.gz
+clear
+hostname
+cloud-init status
+ip -br -4 addr
+systemctl is-active ssh

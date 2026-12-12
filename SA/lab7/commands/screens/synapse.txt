@@ -1,0 +1,6 @@
+clear
+sudo systemctl is-active synapse nginx
+sudo ss -lnt '( sport = :8008 or sport = :8088 )'
+/opt/synapse/venv/bin/python -c 'import synapse; print("Synapse",synapse.__version__)'
+curl -sS https://matrix.lab.local/_matrix/client/versions | jq -r '.versions[-1]'
+curl -sS https://matrix.lab.local/_matrix/client/v3/login | jq '.flows'

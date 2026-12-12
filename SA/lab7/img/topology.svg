@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="740" viewBox="0 0 900 740">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8">
+      <path d="M0 0L8 4L0 8Z" fill="#000"/>
+    </marker>
+    <marker id="media-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0L8 4L0 8Z" fill="#000"/>
+    </marker>
+  </defs>
+  <rect width="900" height="740" fill="#fff"/>
+
+  <!-- Connection paths stay outside the node cards and clear of all labels. -->
+  <g fill="none" stroke="#000" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M336 122H564"/>
+    <path d="M590 203V321H299V383"/>
+    <path d="M627 203V383"/>
+  </g>
+  <path d="M60 203V383" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="8 5" marker-start="url(#media-arrow)" marker-end="url(#media-arrow)"/>
+
+  <g stroke="#000" stroke-width="1.5" fill="none">
+    <rect x="16" y="23" width="320" height="180"/>
+    <rect x="564" y="23" width="320" height="180"/>
+    <rect x="16" y="383" width="320" height="179"/>
+    <rect x="564" y="383" width="320" height="179"/>
+  </g>
+
+  <g font-family="DejaVu Sans, sans-serif" fill="#000" font-size="19">
+    <g font-size="24" font-weight="bold">
+      <text x="35" y="59">WORKSTATION</text>
+      <text x="583" y="59">GW · nginx</text>
+      <text x="35" y="419">RTC · LiveKit</text>
+      <text x="583" y="413">IM</text>
+    </g>
+
+    <text x="35" y="88">192.168.15.244</text>
+    <text x="35" y="120">Spark, Gajim, Element Web</text>
+    <text x="35" y="149">LiveKit Meet</text>
+    <text x="35" y="175">3 профиля Chrome</text>
+
+    <text x="583" y="88">192.168.15.241 · внешняя</text>
+    <text x="583" y="115">10.70.10.10 · DMZ</text>
+    <text x="583" y="142">10.70.20.10 · внутренняя</text>
+    <text x="583" y="175">Принимает внешний TLS</text>
+
+    <text x="35" y="450">192.168.15.243 · внешняя</text>
+    <text x="35" y="477">10.70.10.30 · DMZ</text>
+    <text x="35" y="507">LiveKit Server и Meet</text>
+    <text x="35" y="534">Вход OIDC, выдача JWT</text>
+
+    <text x="583" y="440">10.70.20.20 · внутренняя</text>
+    <text x="583" y="464">192.168.15.242 · SSH</text>
+    <text x="583" y="488">Openfire, Synapse, Element</text>
+    <text x="583" y="512">OpenLDAP, Keycloak</text>
+    <text x="583" y="536">PostgreSQL</text>
+
+    <!-- Each connection is labeled with its own network or transport. -->
+    <g text-anchor="middle" font-size="18">
+      <text x="450" y="78" font-weight="bold">TCP 443</text>
+      <text x="450" y="102">HTTPS и XMPP/TLS</text>
+      <text x="450" y="153">Внешняя сеть</text>
+      <text x="450" y="177">192.168.15.0/24</text>
+    </g>
+    <g font-size="18">
+      <text x="77" y="260" font-weight="bold">Медиа напрямую</text>
+      <text x="77" y="286">UDP 50000–60000</text>
+      <text x="77" y="310">DTLS-SRTP</text>
+    </g>
+    <g font-size="18">
+      <text x="343" y="259" font-weight="bold">DMZ · 10.70.10.0/24</text>
+      <text x="343" y="286">HTTP и WebSocket</text>
+      <text x="646" y="249" font-weight="bold">Внутренняя сеть</text>
+      <text x="646" y="273">10.70.20.0/24</text>
+      <text x="646" y="305">HTTP · TCP 8088</text>
+      <text x="646" y="331">XMPP/TLS · TCP 5223</text>
+    </g>
+    <g font-size="17">
+      <text x="16" y="588">matrix.lab.local — API и файлы; sso.lab.local — OIDC</text>
+      <text x="16" y="610">xmpp.lab.local — BOSH через IM:8088 → Openfire:5280</text>
+      <text x="16" y="632">xmpp-tcp.lab.local — Direct TLS → IM:5223</text>
+      <text x="16" y="654">xmpp-upload.lab.local — файлы через IM:8088 → Openfire:5280</text>
+      <text x="16" y="676">rtc.lab.local — Meet (RTC:3000), JWT (RTC:8080), сигнализация (RTC:7880)</text>
+      <text x="16" y="698">GW:80 перенаправляет на HTTPS. TLS завершается на GW.</text>
+      <text x="16" y="720">SSH к серверам разрешён только с PNETLab (192.168.15.128).</text>
+    </g>
+  </g>
+</svg>

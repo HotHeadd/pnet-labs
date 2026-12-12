@@ -1,0 +1,4 @@
+lk version 2.20.2
+Room created: sa7-cli-check
+Verified: cli-check joined sa7-cli-check through GW 443
+CLI exit: 0 (0 = normal, 124 = timeout sent SIGINT)

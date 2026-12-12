@@ -1,0 +1,3 @@
+clear
+sudo nginx -t
+sudo sed -n '1,20p' /etc/nginx/streams-enabled/sa7.conf

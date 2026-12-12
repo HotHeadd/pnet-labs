@@ -1,0 +1,52 @@
+server_name: matrix.lab.local
+public_baseurl: https://matrix.lab.local/
+pid_file: /var/lib/synapse/homeserver.pid
+report_stats: false
+listeners:
+- port: 8008
+  tls: false
+  type: http
+  x_forwarded: true
+  bind_addresses:
+  - 127.0.0.1
+  resources:
+  - names:
+    - client
+    compress: false
+database:
+  name: psycopg2
+  args:
+    user: synapse
+    password: [server-only secret]
+    database: synapse
+    host: 127.0.0.1
+    port: 5432
+    cp_min: 2
+    cp_max: 5
+media_store_path: /var/lib/synapse/media
+signing_key_path: /var/lib/synapse/signing.key
+log_config: /etc/synapse/log.config
+enable_registration: false
+registration_shared_secret: [server-only secret]
+macaroon_secret_key: "[server-only secret]"
+form_secret: "[server-only secret]"
+max_upload_size: 50M
+trusted_key_servers: []
+password_config:
+  enabled: false
+oidc_providers:
+- idp_id: keycloak
+  idp_name: SA7 Keycloak
+  issuer: https://sso.lab.local/realms/lab
+  client_id: synapse
+  client_secret: [server-only secret]
+  scopes:
+  - openid
+  - profile
+  - email
+  backchannel_logout_enabled: true
+  user_mapping_provider:
+    config:
+      localpart_template: '{{ user.preferred_username }}'
+      display_name_template: '{{ user.name }}'
+      email_template: '{{ user.email }}'

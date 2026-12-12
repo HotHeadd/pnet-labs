@@ -1,0 +1,17 @@
+[Unit]
+Description=SA7 LiveKit Meet
+After=network-online.target sa7-jwt.service
+[Service]
+User=meet
+Group=meet
+WorkingDirectory=/opt/livekit-meet
+Environment=PATH=/opt/node22/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=LIVEKIT_URL=wss://rtc.lab.local/livekit
+ExecStart=/opt/node22/bin/node node_modules/next/dist/bin/next start -H 0.0.0.0 -p 3000
+Restart=on-failure
+RestartSec=5
+UMask=0027
+[Install]
+WantedBy=multi-user.target

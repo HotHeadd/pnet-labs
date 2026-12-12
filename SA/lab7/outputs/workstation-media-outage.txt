@@ -1,0 +1,21 @@
+Before blocking UDP:
+{"roomState": "connected", "ice": "connected", "dtls": "connected", "protocol": "udp", "port": 50576, "rttSeconds": 0.009, "videoElementsPlaying": 2}
+"disconnected"
+Running timer as unit: sa7-audit-udp-rollback.timer
+Will run service as unit: sa7-audit-udp-rollback.service
+
+During UDP block:
+Navigation requested
+Button clicked
+{"roomState": "connecting", "ice": "checking", "videoElementsPlaying": 1}
+table inet sa7_media_audit {
+	chain input {
+		type filter hook input priority filter - 5; policy accept;
+		ip saddr 192.168.15.244 udp dport 50000-60000 counter packets 927 bytes 333234 drop
+	}
+}
+
+After restoring UDP:
+Navigation requested
+Button clicked
+{"roomState": "connected", "ice": "connected", "dtls": "connected", "protocol": "udp", "port": 50796, "rttSeconds": 0.032, "videoElementsPlaying": 2}

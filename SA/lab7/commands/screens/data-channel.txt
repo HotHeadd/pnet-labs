@@ -1,0 +1,4 @@
+clear
+hostname
+/opt/sa7-browser/venv/bin/python /tmp/sa7-browser.py --port 9223 --js 'window.__sa7Data'
+/opt/sa7-browser/venv/bin/python /tmp/sa7-browser.py --port 9223 --js '({local:window.__lk_room.localParticipant.identity,remote:Array.from(window.__lk_room.remoteParticipants.values()).map(p=>p.identity)})'

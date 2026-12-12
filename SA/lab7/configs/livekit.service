@@ -1,0 +1,14 @@
+[Unit]
+Description=SA7 LiveKit SFU
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=livekit
+Group=livekit
+ExecStart=/usr/local/bin/livekit-server --config /etc/livekit/livekit.yaml
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+UMask=0027
+[Install]
+WantedBy=multi-user.target
