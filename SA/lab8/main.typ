@@ -1,5 +1,7 @@
 #import "@local/mephi-lab:0.1.0": lab-report
 
+#set document(date: none)
+
 #let file-listing(path, caption, lines: none) = figure(
   {
     show raw: set text(size: 8.5pt)
@@ -24,6 +26,8 @@
   kind: image,
 )
 
+// У титульника разделитель города и года задан шаблоном.
+#show regex("Москва\\s+—"): [Москва]
 #show: lab-report.with(
   lab-number: 8,
   topic: "Автоматизация управления конфигурациями распределённой серверной инфраструктуры с использованием Ansible",
@@ -31,6 +35,7 @@
   student: ("Доценко В. А.", "Дзюба С. Д.", "Мартюшев В. А.", "Горячев М. А."),
   group: "Б23-505",
   teacher: "Басыня Е. А.",
+  year: [],
   section-pagebreaks: false,
 )
 
@@ -41,16 +46,14 @@
 Ansible, включая управление конфигурациями, обеспечение воспроизводимости
 и проверку работоспособности сервисов.
 
-Выполнен вариант 5 — WireGuard с разграничением сетевого доступа.
-
 = Задание
 
 Вариант 5 «WireGuard с разграничением сетевого доступа»: развернуть WireGuard
-на трёх серверах (шлюз и два узла VPN); средствами Ansible создать общую роль
-конфигурации peers и маршрутов, обеспечить хранение приватных ключей в Vault,
+на трёх серверах (шлюз и два узла VPN); создать общую роль Ansible
+для настройки соседних узлов WireGuard и маршрутов, обеспечить хранение приватных ключей в Vault,
 IP forwarding и правила nftables на шлюзе; настроить разрешение заданного
 TCP-соединения между узлами и запрет остальных соединений по матрице доступа;
-автоматизировать добавление и удаление peers, изменение разрешённого порта и
+автоматизировать добавление и удаление узлов в конфигурации WireGuard, изменение разрешённого порта и
 правил доступа через переменные; проверить, что прежнее разрешение прекращает
 действовать, а управляющий SSH-доступ сохраняется; обеспечить восстановление
 остановленной службы и идемпотентность.
@@ -74,75 +77,72 @@ CTRL. Схема приведена на рисунке @fig-topology, адре�
 @tbl-addressing.
 
 #figure(
-  block(width: 100%, height: 191pt, {
-    let host(dx, dy, name, addr, role) = place(dx: dx, dy: dy, rect(
-      width: 3.4cm, stroke: 0.7pt + black, fill: white, radius: 2pt, inset: 6pt,
-    )[
-      #align(center)[
-        #text(weight: "bold")[#name]
-        #linebreak()
-        #text(size: 7.5pt)[#addr]
-        #linebreak()
-        #text(size: 7pt, fill: luma(90))[#role]
-      ]
-    ])
-    let hline(dx, dy, len, dash: "solid", stroke: 0.9pt) = place(
-      dx: dx, dy: dy,
-      line(start: (0pt, 0pt), end: (len, 0pt), stroke: (paint: black, thickness: stroke, dash: dash)),
+  layout(size => {
+    let (a, gw, b) = (size.width / 6, size.width / 2, size.width * 5 / 6)
+    let node-width = size.width / 3 - 20pt
+    let host(x, y, name, role) = place(top + left, dx: x - node-width / 2, dy: y,
+      rect(width: node-width, height: 38pt, stroke: 0.8pt + black, fill: white,
+        align(center + horizon, text(10pt)[*#name* \ #role])),
     )
-    let vline(dx, dy, len, dash: "solid", stroke: 0.8pt) = place(
-      dx: dx, dy: dy,
-      line(start: (0pt, 0pt), end: (0pt, len), stroke: (paint: black, thickness: stroke, dash: dash)),
-    )
-    let lbl(dx, dy, body) = place(dx: dx, dy: dy, text(size: 7.5pt, fill: luma(60))[#body])
-
-    // Узлы (верхний ряд)
-    host(0.4cm, 55pt, "node-a", "10.80.0.21", "узел VPN")
-    host(5.8cm, 55pt, "gw", "10.80.0.1", "шлюз VPN")
-    host(11.2cm, 55pt, "node-b", "10.80.0.22", "nginx 443/8443")
-    host(5.8cm, 145pt, "ctrl", "10.80.0.10", "Ansible")
-
-    // Overlay WireGuard (пунктир над узлами)
-    hline(2.1cm, 38pt, 5.4cm, dash: "dashed", stroke: 0.7pt)
-    hline(7.5cm, 38pt, 5.4cm, dash: "dashed", stroke: 0.7pt)
-    vline(2.1cm, 38pt, 17pt, dash: "dashed", stroke: 0.7pt)
-    vline(7.5cm, 38pt, 17pt, dash: "dashed", stroke: 0.7pt)
-    vline(12.9cm, 38pt, 17pt, dash: "dashed", stroke: 0.7pt)
-    lbl(0.4cm, 24pt, [Туннели WireGuard: 10.80.1.0/24])
-    lbl(7.8cm, 24pt, [NODE-A → NODE-B: TCP 443 → 8443])
-
-    // LAN-шина 10.80.0.0/24
-    hline(2.1cm, 110pt, 10.8cm)
-    vline(2.1cm, 92pt, 18pt)
-    vline(7.5cm, 92pt, 18pt)
-    vline(12.9cm, 92pt, 18pt)
-    vline(7.5cm, 110pt, 35pt)
-    lbl(9.2cm, 113pt, [LAN 10.80.0.0/24])
-
+    let link(x1, y1, x2, y2, dash: "solid") = place(top + left, line(
+      start: (x1, y1), end: (x2, y2),
+      stroke: (paint: black, thickness: 0.8pt, dash: dash),
+    ))
+    block(width: size.width, height: 178pt, {
+      place(top + center, text(10pt)[WireGuard (пунктир): 10.80.1.0/24])
+      link(a, 24pt, gw - 16pt, 24pt, dash: "dashed")
+      link(gw + 16pt, 24pt, b, 24pt, dash: "dashed")
+      link(a, 108pt, b, 108pt)
+      for x in (a, gw - 16pt, gw + 16pt, b) {
+        link(x, 24pt, x, 48pt, dash: "dashed")
+      }
+      for x in (a, gw, b) {
+        link(x, 86pt, x, 108pt)
+      }
+      link(gw, 108pt, gw, 136pt)
+      place(top + left, dx: gw + node-width / 2 + 10pt, dy: 114pt,
+        text(10pt)[LAN: 10.80.0.0/24],
+      )
+      host(a, 48pt, "NODE-A", "Узел VPN")
+      host(gw, 48pt, "GW", "Шлюз WireGuard")
+      host(b, 48pt, "NODE-B", "HTTPS: 443 и 8443")
+      host(gw, 136pt, "CTRL", "Управляющий Ansible")
+    })
   }),
   caption: [Топология сети стенда СА-8],
   kind: image,
 ) <fig-topology>
 
 #block(breakable: false)[
-#figure(
-  table(
-    columns: (auto, 1fr, auto, auto),
-    align: center,
-    table.header([*Узел*], [*Роль*], [*LAN (ens3)*], [*MGMT (ens4)*]),
-    [gw], [шлюз VPN: WireGuard, IP forwarding, nftables], [10.80.0.1/24], [192.168.15.241/24],
-    [node-a], [узел VPN, инициатор разрешённого соединения], [10.80.0.21/24], [192.168.15.242/24],
-    [node-b], [узел VPN, демо-сервис HTTPS], [10.80.0.22/24], [192.168.15.243/24],
-    [ctrl], [управляющий узел Ansible], [10.80.0.10/24], [192.168.15.244/24],
-  ),
-  caption: [Адресация стенда],
-  kind: table,
-) <tbl-addressing>
+  #figure(
+    {
+      set text(size: 11pt)
+      set par(justify: false)
+      table(
+        columns: (auto, 1fr, auto, auto, auto),
+        align: (left, left, right, right, right),
+        inset: (x: 7pt, y: 6pt),
+        stroke: (top: none, bottom: 0.4pt + black, left: none, right: none),
+        table.hline(y: 0, stroke: 0.8pt + black),
+        table.header(
+          [*Узел*], [*Назначение*], [*LAN* \ ens3],
+          [*MGMT* \ ens4], [*WireGuard* \ wg0],
+        ),
+        table.hline(y: 1, stroke: 0.8pt + black),
+        [GW], [Шлюз VPN и фильтрация транзита], [10.80.0.1/24], [192.168.15.241/24], [10.80.1.1/24],
+        [NODE-A], [Узел VPN, клиент HTTPS], [10.80.0.21/24], [192.168.15.242/24], [10.80.1.21/24],
+        [NODE-B], [Узел VPN, сервер HTTPS], [10.80.0.22/24], [192.168.15.243/24], [10.80.1.22/24],
+        [CTRL], [Управляющий узел Ansible], [10.80.0.10/24], [192.168.15.244/24], [—],
+      )
+    },
+    caption: [Адресация узлов стенда],
+    kind: table,
+  ) <tbl-addressing>
 ]
 
-Overlay-сеть WireGuard — 10.80.1.0/24: gw — 10.80.1.1, node-a — 10.80.1.21,
-node-b — 10.80.1.22. Служебная сеть pnet0 (192.168.15.0/24) используется для
-начального доступа и не показана на схеме.
+Служебная сеть pnet0 (192.168.15.0/24) используется для начального доступа
+и не показана на схеме. Прочерк в таблице означает отсутствие интерфейса
+WireGuard у CTRL.
 
 Топология «звезда» направляет трафик NODE-A ↔ NODE-B в VPN через GW:
 на конечных узлах диапазон `10.80.1.0/24` указан в `AllowedIPs` шлюза,
@@ -163,14 +163,12 @@ node-b — 10.80.1.22. Служебная сеть pnet0 (192.168.15.0/24) ис�
 
 == Ansible-проект
 
-Полный код и инструкция по воспроизведению:
-#link("https://github.com/HotHeadd/pnet-labs/tree/sa-8/SA/lab8/ansible")[`SA/lab8/ansible` в ветке `sa-8`].
-В `inventory/hosts.yml` три управляемых узла входят в `vpn_nodes`,
+В инвентаре три управляемых узла входят в `vpn_nodes`,
 а CTRL указан отдельно в `control`. Ansible подключается по SSH
-к адресам LAN из inventory. В `playbooks/site.yml` сначала применяется
+к адресам LAN. В `site.yml` сначала применяется
 `common`, затем `wireguard_node` на всех узлах `vpn_nodes`; на NODE-B
 после этого применяются `geerlingguy.nginx` и `demo_web`.
-Проверки доступности вынесены в `playbooks/checks.yml`.
+Проверки доступности вынесены в `checks.yml`.
 
 Версии сторонних зависимостей закреплены в `requirements.yml`
 (листинг @lst-requirements).
@@ -180,17 +178,20 @@ node-b — 10.80.1.22. Служебная сеть pnet0 (192.168.15.0/24) ис�
 ]
 
 Собственная роль `wireguard_node` применяется ко всем трём узлам с разными
-параметрами: режим шлюза и peers задаются в `host_vars` (листинги @lst-gw-vars и @lst-nodea-vars), приватные ключи — в зашифрованном файле Vault. Шаблон конфигурации туннеля — в листинге @lst-wgconf, шаблон правил nftables — в листинге @lst-nft.
+параметрами: режим шлюза и список соседних узлов задаются в `host_vars`
+(листинги @lst-gw-vars и @lst-nodea-vars), приватные ключи — в зашифрованном
+файле Vault. Шаблон конфигурации туннеля — в листинге @lst-wgconf, шаблон
+правил nftables — в листинге @lst-nft.
 
-#file-listing("ansible/inventory/host_vars/gw.yml", [host_vars/gw.yml: режим шлюза, peers, включение матрицы]) <lst-gw-vars>
+#file-listing("ansible/inventory/host_vars/gw.yml", [Параметры GW: режим шлюза, список соседних узлов и включение матрицы]) <lst-gw-vars>
 
-#file-listing("ansible/inventory/host_vars/node-a.yml", [host_vars/node-a.yml: та же роль, параметры обычного узла]) <lst-nodea-vars>
+#file-listing("ansible/inventory/host_vars/node-a.yml", [Параметры роли для узла NODE-A]) <lst-nodea-vars>
 
 #file-listing("ansible/roles/wireguard_node/templates/wg0.conf.j2", [Шаблон Jinja2 конфигурации туннеля wg0.conf.j2]) <lst-wgconf>
 
 #file-listing("ansible/roles/wireguard_node/templates/nftables.conf.j2", [Шаблон Jinja2 правил nftables с матрицей доступа]) <lst-nft>
 
-Матрица доступа описывается переменной `wg_allowed_tcp` в `inventory/group_vars/all/main.yml`:
+Матрица доступа описывается общей переменной `wg_allowed_tcp`:
 каждый элемент задаёт адреса источника и назначения и TCP-порт (листинг
 @lst-matrix). На GW цепочка `forward` по умолчанию отбрасывает пакеты,
 но пропускает `established,related` и трафик по правилам матрицы.
@@ -201,7 +202,7 @@ node-b — 10.80.1.22. Служебная сеть pnet0 (192.168.15.0/24) ис�
 #file-listing("ansible/inventory/group_vars/all/main.yml", [Фрагмент общих переменных: матрица доступа], lines: 12) <lst-matrix>
 
 Приватные ключи WireGuard хранятся в зашифрованном файле
-`inventory/group_vars/vpn_nodes/vault.yml`; пароль читается из `.vault-pass`
+`vault.yml`; пароль читается из `.vault-pass`
 на CTRL и хранится вне Git. Роль записывает ключ и `wg0.conf` с правами
 `0600`; обе задачи отключают вывод результата и содержимого diff.
 Проверка сверяет публичный ключ, вычисленный из приватного, со
@@ -209,7 +210,7 @@ node-b — 10.80.1.22. Служебная сеть pnet0 (192.168.15.0/24) ис�
 
 Роль `common` создаёт оператора `netops` с SSH-ключом и записывает
 правило sudoers после проверки `visudo`. Правило разрешает только
-конкретные команды чтения: список peers и рукопожатий `wg0`, таблицу
+конкретные команды чтения: список соседних узлов и время последних рукопожатий `wg0`, таблицу
 `inet sa8_filter` и проверку состояния служб WireGuard и nftables.
 Роль `demo_web` готовит
 на NODE-B самоподписанный сертификат средствами коллекции
@@ -228,19 +229,19 @@ nginx выполняется сторонней ролью geerlingguy.nginx и�
 
 Сценарий Molecule запускает `wireguard_node` в контейнере Ubuntu 22.04
 с systemd и `/dev/net/tun`. На этапе `verify` проверяются права `0600`
-у `wg0.conf`, наличие интерфейса и ожидаемого peer, ссылка автозапуска
+у `wg0.conf`, наличие интерфейса и ожидаемого соседнего узла, ссылка автозапуска
 службы и наличие таблицы `sa8_filter` (рисунок @fig-molecule).
 При повторной проверке на CTRL перед применением обновлённого проекта
 на ВМ `ansible-lint` подтвердил профиль `production`, а `molecule test`
 успешно завершил этапы `idempotence` и `verify` (рисунок @fig-predeploy).
 
-#console-shot("img/10-galaxy.png", 622, 768, [Установка nginx 3.2.0; коллекции уже установлены]) <fig-galaxy>
+#console-shot("img/10-galaxy.png", 704, 755, [Установка nginx 3.2.0; коллекции уже установлены]) <fig-galaxy>
 
 #console-shot("img/15-ansible-lint.png", 574, 768, [Итог ansible-lint: профиль production, 0 нарушений]) <fig-lint>
 
 #console-shot("img/20-molecule-final.png", 30, 240, [Molecule: проверки verify завершены успешно]) <fig-molecule>
 
-#console-shot("img/120-audit-predeploy.png", 0, 240, [Повторная проверка: ansible-lint, Molecule idempotence и verify]) <fig-predeploy>
+#console-shot("img/120-audit-predeploy.png", 16, 164, [Повторная проверка: ansible-lint, Molecule idempotence и verify]) <fig-predeploy>
 
 == Развёртывание стенда
 
@@ -250,7 +251,7 @@ nftables на шлюзе, nginx с TLS-сертификатом и vhost'ами 
 (рисунок @fig-site-run). Все задачи завершились без ошибок: gw — changed=12,
 node-a — changed=12, node-b — changed=23, failed=0.
 
-#console-shot("img/30-site-first-run.png", 670, 768, [Первый прогон playbooks/site.yml: итог по трём узлам]) <fig-site-run>
+#console-shot("img/30-site-first-run.png", 670, 768, [Первый прогон site.yml: итог по трём узлам]) <fig-site-run>
 
 На рисунке @fig-netops показано исходное правило sudo для `netops`.
 При повторной проверке правило сузили до команд диагностики с точными
@@ -259,7 +260,7 @@ node-a — changed=12, node-b — changed=23, failed=0.
 #console-shot("img/25-netops-user.png", 62, 192, [NODE-A: учётная запись netops и её правило sudoers]) <fig-netops>
 
 Состояние шлюза после развёртывания: WireGuard-интерфейс 10.80.1.1/24 с
-двумя peer'ами (handshake свежий), ruleset nftables `sa8_filter`
+двумя соседними узлами (видны недавние рукопожатия), набор правил nftables `sa8_filter`
 (input: SSH и UDP 51820; forward: policy drop и правило матрицы),
 IP forwarding включён (рисунок @fig-gw).
 
@@ -289,24 +290,21 @@ HTTP-ответа на другом порту NODE-B (рисунок @fig-check
 
 #console-shot("img/65-nodeb-reverse.png", 526, 578, [NODE-B → NODE-A: таймаут на TCP 443]) <fig-nodeb>
 
-#console-shot("img/70-checks.png", 286, 663, [Проверки playbooks/checks.yml и итог по двум узлам]) <fig-checks>
+#console-shot("img/70-checks.png", 286, 663, [Проверки checks.yml и итог по двум узлам]) <fig-checks>
 
 #console-shot("img/70-checks-ssh-alive.png", 0, 84, [Управляющий SSH-доступ с CTRL к GW и NODE-A при исходной матрице]) <fig-ssh>
 
 == Изменение матрицы через переменные
 
-Разрешённый порт меняется правкой переменной `wg_allowed_tcp` в
-`inventory/group_vars/all/main.yml` (443 → 8443) и повторным запуском playbook.
+Разрешённый порт меняется правкой переменной `wg_allowed_tcp` (443 → 8443)
+и повторным запуском playbook.
 В итогах прогона изменения есть только на GW (`changed=2`). В цепочке
 `forward` правило для TCP 443 заменено правилом для TCP 8443. Команда
-чтения этой цепочки выполнена с CTRL по SSH; итог playbook показывает
-`unreachable=0` и `failed=0` на всех узлах (рисунок @fig-port-nft).
-В команде `grep` на снимке виден путь из прежней структуры inventory;
-в репозитории используется путь `inventory/group_vars/all/main.yml`.
+чтения этой цепочки выполнена с CTRL по SSH (рисунок @fig-port-nft).
 Новый TCP-запрос с NODE-A к прежнему порту завершается по таймауту,
 а к новому порту возвращает HTTP 200 (рисунок @fig-port-curl).
 
-#console-shot("img/82-port-nft.png", 430, 768, [Итог прогона, значение матрицы и чтение новой цепочки forward по SSH]) <fig-port-nft>
+#console-shot("img/82-port-nft.png", 640, 753, [Правило для TCP 8443 в цепочке forward на GW]) <fig-port-nft>
 
 #console-shot("img/85-nodea-after-port.png", 0, 84, [После смены: TCP 443 — таймаут, TCP 8443 — HTTP 200]) <fig-port-curl>
 
@@ -327,19 +325,18 @@ HTTP-ответа на другом порту NODE-B (рисунок @fig-check
 
 #console-shot("img/97-restored.png", 464, 720, [NODE-B: интерфейс восстановлен; sudo grep находит 0 строк дрейфа]) <fig-restored>
 
-== Добавление и удаление peer через переменные
+== Добавление и удаление узла через переменные
 
-Дополнительный peer шлюза описывается переменной в
-`inventory/group_vars/all/zz-extra-peer.yml` (отключён — переименован в
-`.disabled`). Включение файла и повторный запуск роли добавляет
-третьего peer'а в конфигурацию и живой интерфейс шлюза; исключение файла
-удаляет peer (рисунки @fig-peer-add и @fig-peer-remove). Это проверка
-состава peers на GW: отдельная ВМ `node-c-reserved` не разворачивалась,
-рукопожатие с ней не проверялось.
+Дополнительный узел задан переменной в `zz-extra-peer.yml`. Подключение
+файла и повторный запуск роли добавляют третий узел в конфигурацию
+и на работающий интерфейс шлюза; смена расширения файла на `.disabled`
+и повторный запуск роли удаляют запись (рисунки @fig-peer-add и
+@fig-peer-remove). Проверялся только состав соседних узлов на GW:
+отдельную ВМ `node-c-reserved` не разворачивали.
 
-#console-shot("img/100-peer-add.png", 606, 768, [После включения переменной шлюз показывает три публичных ключа peers]) <fig-peer-add>
+#console-shot("img/100-peer-add.png", 606, 768, [После добавления узла шлюз показывает три публичных ключа]) <fig-peer-add>
 
-#console-shot("img/110-peer-remove.png", 622, 768, [После исключения переменной шлюз снова показывает два публичных ключа peers]) <fig-peer-remove>
+#console-shot("img/110-peer-remove.png", 622, 768, [После удаления узла шлюз снова показывает два публичных ключа]) <fig-peer-remove>
 
 == Повторная проверка итоговой конфигурации
 
@@ -370,18 +367,19 @@ CTRL открыты три новых SSH-соединения — к GW, NODE-A
 #console-shot("img/135-audit-recovered.png", 0, 434, [Восстановление NODE-B, HTTP 200 и итог повторного полного прогона]) <fig-audit-recovered>
 
 На NODE-A проверены диагностические команды `netops`: чтение списка
-peers, вывод таблицы nftables и проверка состояния WireGuard.
+соседних узлов, вывод таблицы nftables и проверка состояния WireGuard.
 Проверка разрешений `sudo -l` подтвердила, что остановка службы этому
 пользователю не разрешена (рисунок @fig-audit-netops).
 
 #console-shot("img/140-audit-netops.png", 0, 242, [NODE-A: разрешённая диагностика и отказ в праве остановить службу]) <fig-audit-netops>
 
+#block(breakable: false)[
 = Заключение
 
 В ходе работы развёрнут стенд из трёх управляемых узлов и управляющего
 узла Ansible. Общая роль настраивает WireGuard и nftables, используя
 переменные inventory и приватные ключи из Vault. На стенде подтверждены
-смена разрешённого порта для новых соединений, изменение состава peers
+смена разрешённого порта для новых соединений, изменение списка соседних узлов
 на шлюзе и идемпотентность повторного прогона при обеих матрицах.
 После ручного вмешательства восстановлены интерфейс и конфигурация
 NODE-B; разрешённый HTTPS-запрос снова выполнился успешно.
@@ -392,3 +390,4 @@ NODE-B; разрешённый HTTPS-запрос снова выполнилс�
 в демонстрации проверялись новые подключения. Molecule проверяет
 состояние отдельного узла, тогда как межузловые проверки выполняются
 на стенде PNETLab.
+]
