@@ -394,8 +394,6 @@ ACCEPT, рисунок @ar-web — первый кадр до ограничен
 Адрес CLIENT остался вне списка. Секция реагирования приведена
 в листинге @lst-ar (последний блок ossec_config менеджера).
 
-#console-shot("img/stage4-prep-iptables.png", [WEB: iptables -S - только исходные политики ACCEPT (контроль состояния фильтра)], 60) <stage4-prep>
-
 #block(breakable: false)[
   #listing([SOC: секция active-response менеджера (фрагмент ossec.conf)],
     source-config("configs/ossec-soc.conf", "(?s)<active-response>\\s*<disabled>no</disabled>\\s*<command>firewall-drop</command>.*?</active-response>"),
