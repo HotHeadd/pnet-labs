@@ -17,7 +17,7 @@ W = int(sys.argv[3]) if len(sys.argv) > 3 else 120
 PATH = sys.argv[1]
 
 def ts(v):
-    return datetime.fromisoformat(v.replace("Z", "+00:00")).astimezone(timezone.utc)
+    return datetime.fromisoformat(v.replace("Z", "+00:00").replace("+0000", "+00:00")).astimezone(timezone.utc)
 
 events = [json.loads(l) for l in open(PATH) if l.strip()]
 

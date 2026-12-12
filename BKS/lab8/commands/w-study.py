@@ -3,8 +3,8 @@
 
 Наборы строятся из реального положительного опыта (stage3-positive.jsonl):
   set1: тройка клиента 10.81.0.30 + независимая цепочка второго клиента (10.81.0.99,
-        тот же агент), у которой C наступает через B2+130 с (вне W, внутри 2W);
-  set2: set1 + повторный стартовый запрос A того же клиента (несколько кандидатов A).
+        тот же агент), у которой интервал B₂→C₂ на 130 с больше исходного B→C;
+  set2: set1 + более ранний стартовый запрос того же клиента (несколько кандидатов A).
 
 Для каждого набора и каждого W из {W, 2W} программа связывает оповещения по правилу
 таблицы 4 методички и печатает: верные связи, ложные связи, пропущенные размеченные
@@ -21,13 +21,12 @@ SLICE_FROM = sys.argv[3] if len(sys.argv) > 3 else None
 SLICE_TO = sys.argv[4] if len(sys.argv) > 4 else None
 OUT = SOURCE.parent
 
-T, W_LABEL = 75, "W"
+T = 75
 CLIENT1, CLIENT2 = "10.81.0.30", "10.81.0.99"
-MISSING = object()
 
 
 def ts(v):
-    return datetime.fromisoformat(v.replace("Z", "+00:00")).astimezone(timezone.utc).timestamp()
+    return datetime.fromisoformat(v.replace("Z", "+00:00").replace("+0000", "+00:00")).timestamp()
 
 
 def clone(e, new_id, delta_s=0.0, srcip=None):
@@ -68,7 +67,6 @@ if SLICE_FROM:
 a = next(r for r in rows if r["rule"]["id"] == "100813")
 b = next(r for r in rows if r["rule"]["id"] == "100811")
 c = next(r for r in rows if r["rule"]["id"] == "550")
-true_ids = {(a["id"], b["id"], c["id"])}
 
 # второй клиент: своя цепочка, C2 за пределами W, но внутри 2W
 a2 = clone(a, "2000000001.0000001", 30, srcip=CLIENT2)
@@ -76,7 +74,7 @@ b2 = clone(b, "2000000002.0000002", 30, srcip=CLIENT2)
 c2 = clone(c, "2000000003.0000003", 160)
 set1 = rows + [a2, b2, c2]
 # несколько кандидатов A: повторный стартовый запрос клиента 1
-set2 = set1 + [clone(a, "2000000004.0000004", 10)]
+set2 = set1 + [clone(a, "2000000004.0000004", -10)]
 
 label_true = {(a["id"], b["id"], c["id"]), (a2["id"], b2["id"], c2["id"])}
 print(f"наборы: {OUT}/stage36-set1.jsonl, {OUT}/stage36-set2.jsonl; W={W0}, 2W={2*W0}")
@@ -88,7 +86,7 @@ for name, data in (("set1", set1), ("set2", set2)):
         got = {(x, y, z) for x, y, z, _ in triples}
         true = len(got & label_true)
         false = len(got - label_true)
-        missed_b = 1 if not any(y == b2["id"] for _, y, _, _ in triples) else 0
+        missed = len(label_true - got)
         cand = max((n for _, _, _, n in triples), default=0)
-        print(f"{name} {tag}={w}: верных={true} ложных={false} пропущено цепочек={missed_b}"
+        print(f"{name} {tag}={w}: верных={true} ложных={false} пропущено цепочек={missed}"
               f" max_кандидатов_A={cand} файл={path.name}")
