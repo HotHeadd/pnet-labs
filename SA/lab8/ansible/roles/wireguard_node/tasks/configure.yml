@@ -1,0 +1,52 @@
+---
+- name: Write WireGuard private key from Vault
+  ansible.builtin.copy:
+    dest: /etc/wireguard/privatekey
+    content: "{{ wg_private_key }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  diff: false
+  notify: Restart wg0
+
+- name: Render WireGuard tunnel configuration
+  ansible.builtin.template:
+    src: wg0.conf.j2
+    dest: "/etc/wireguard/{{ wg_interface }}.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  diff: false
+  notify: Restart wg0
+
+- name: Manage IP forwarding (sysctl)
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "{{ 1 if wg_ip_forward | bool else 0 }}"
+    sysctl_file: /etc/sysctl.d/90-sa8-wireguard.conf
+    sysctl_set: true
+    reload: true
+
+- name: Render nftables ruleset
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Reload nftables
+
+- name: Enable and start nftables service
+  ansible.builtin.systemd_service:
+    name: nftables
+    enabled: true
+    state: started
+
+- name: Enable tunnel service at boot and ensure it is running
+  ansible.builtin.systemd_service:
+    name: "wg-quick@{{ wg_interface }}"
+    enabled: true
+    state: started
+    daemon_reload: true

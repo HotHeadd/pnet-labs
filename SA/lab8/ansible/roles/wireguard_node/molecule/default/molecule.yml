@@ -1,0 +1,34 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: docker
+platforms:
+  - name: sa8-wg-node-test
+    image: geerlingguy/docker-ubuntu2204-ansible:latest
+    pre_build_image: true
+    privileged: true
+    command: /lib/systemd/systemd
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - /dev/net/tun:/dev/net/tun
+      - /lib/modules:/lib/modules:ro
+provisioner:
+  name: ansible
+  inventory:
+    host_vars:
+      sa8-wg-node-test:
+        wg_role: host
+        wg_address: "10.80.1.21/24"
+        # Одноразовые тестовые ключи (не стендовые)
+        wg_public_key: "rfQjnebfGjNstjbC/F5MirzIDC0Yc70MgY3y7mKuJ0g="
+        wg_private_key: "++DWQXUzS8fY9PFSgAUJkdnG8UutLd9xdimwwBT6hw8="
+        wg_peers:
+          - name: gw
+            public_key: "7PKtx38H7qPLg1tESS9OiM3QVuFXOIxM1wJnVvUe0wM="
+            allowed_ips:
+              - "10.80.1.0/24"
+            endpoint: "10.80.0.1:51820"
+verifier:
+  name: ansible

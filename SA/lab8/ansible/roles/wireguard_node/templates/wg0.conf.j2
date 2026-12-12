@@ -1,0 +1,20 @@
+[Interface]
+Address = {{ wg_address }}
+PrivateKey = {{ wg_private_key }}
+{% if wg_role == 'gateway' %}
+ListenPort = {{ wg_listen_port }}
+{% endif %}
+
+{% for peer in wg_peers %}
+[Peer]
+# {{ peer.name }}
+PublicKey = {{ peer.public_key }}
+AllowedIPs = {{ peer.allowed_ips | join(', ') }}
+{% if peer.endpoint is defined %}
+Endpoint = {{ peer.endpoint }}
+{% endif %}
+{% if wg_role != 'gateway' and wg_persistent_keepalive | int > 0 %}
+PersistentKeepalive = {{ wg_persistent_keepalive }}
+{% endif %}
+
+{% endfor %}

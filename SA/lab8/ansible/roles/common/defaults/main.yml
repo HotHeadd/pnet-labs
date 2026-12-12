@@ -1,0 +1,9 @@
+---
+netops_user: netops
+netops_pubkey: ""
+netops_sudo_commands:
+  - /usr/bin/wg show wg0 peers
+  - /usr/bin/wg show wg0 latest-handshakes
+  - /usr/sbin/nft list table inet sa8_filter
+  - /usr/bin/systemctl is-active wg-quick@wg0.service
+  - /usr/bin/systemctl is-active nftables.service

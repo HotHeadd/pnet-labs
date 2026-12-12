@@ -1,0 +1,25 @@
+---
+# Общие параметры стенда СА-8 (вариант 5: WireGuard с разграничением доступа)
+
+ansible_user: labadmin
+
+# Матрица разрешённых TCP-соединений между узлами VPN.
+# Проверяется правилами nftables в chain forward на шлюзе (wg_firewall_matrix).
+# Смена порта выполняется правкой этого списка и повторным запуском playbook.
+wg_allowed_tcp:
+  - src: "10.80.1.21"   # node-a
+    dst: "10.80.1.22"   # node-b
+    port: 8443
+
+# Дополнительные peers шлюза (демо добавления/удаления через переменные):
+# файл zz-extra-peer.yml.disabled включается переименованием в .yml
+# (грузится после main.yml), пример содержимого:
+# wg_extra_peers:
+#   - name: node-c-reserved
+#     public_key: "vKATuLXxpMZtUiz6srdh6LMiTh7G6YgBkPZzqg2so3E="
+#     allowed_ips: ["10.80.1.23/32"]
+
+# Управляемая учётная запись оператора (общие требования методички:
+# управление пользователями и правами средствами Ansible)
+netops_user: netops
+netops_pubkey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIfGjTLz/25gPlNTbP97sPrT/70o9Zva/nptE1PoIMBx netops@sa8"

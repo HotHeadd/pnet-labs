@@ -1,0 +1,24 @@
+---
+- name: Create operator account {{ netops_user }}
+  ansible.builtin.user:
+    name: "{{ netops_user }}"
+    shell: /bin/bash
+    password_lock: true
+    state: present
+
+- name: Set authorized key for {{ netops_user }}
+  ansible.posix.authorized_key:
+    user: "{{ netops_user }}"
+    key: "{{ netops_pubkey }}"
+    state: present
+
+- name: Deploy limited sudo rule for {{ netops_user }}
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ netops_user }}"
+    content: >-
+      {{ netops_user }} ALL=(root) NOPASSWD:
+      {{ netops_sudo_commands | join(', ') }}
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

@@ -1,0 +1,22 @@
+---
+- name: Derive public key from deployed private key
+  ansible.builtin.command: wg pubkey
+  args:
+    stdin: "{{ wg_private_key }}"
+  changed_when: false
+  check_mode: false
+  no_log: true
+  register: wg_derived_pubkey
+
+- name: Verify key pair matches declared public key
+  ansible.builtin.assert:
+    that:
+      - wg_derived_pubkey.stdout | trim == wg_public_key
+    fail_msg: "Публичный ключ не соответствует приватному из Vault"
+    quiet: true
+
+- name: Show interface state
+  ansible.builtin.command: wg show {{ wg_interface }}
+  changed_when: false
+  register: wg_state
+  failed_when: wg_state.rc != 0

@@ -1,0 +1,14 @@
+---
+# Режим узла в overlay-сети WireGuard
+# gateway — концентратор (шлюз VPN), host — обычный узел с туннелем через шлюз
+wg_role: host
+wg_interface: wg0
+wg_listen_port: 51820
+wg_persistent_keepalive: 25
+wg_vpn_net: "10.80.1.0/24"
+wg_address: "10.80.1.100/24"
+wg_peers: []
+# Чего касается узел:
+wg_ip_forward: false          # sysctl net.ipv4.ip_forward
+wg_firewall_matrix: false     # chain forward с матрицей доступа (шлюз)
+wg_public_key: ""             # для самопроверки пары «приватный/публичный» ключ
