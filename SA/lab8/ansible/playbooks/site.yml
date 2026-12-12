@@ -1,0 +1,30 @@
+---
+# СА-8, вариант 5: WireGuard с разграничением сетевого доступа.
+# Точка входа: ansible-playbook playbooks/site.yml
+- name: Базовая настройка пользователей и прав доступа
+  hosts: vpn_nodes
+  become: true
+  roles:
+    - role: common
+      tags: [common, users]
+
+- name: WireGuard overlay и матрица доступа
+  hosts: vpn_nodes
+  become: true
+  roles:
+    - role: wireguard_node
+      tags: [wireguard, matrix]
+
+- name: Установка nginx (сторонняя роль из Ansible Galaxy)
+  hosts: node-b
+  become: true
+  roles:
+    - role: geerlingguy.nginx
+      tags: [demo, nginx]
+
+- name: Демонстрационный HTTPS-сервис на NODE-B
+  hosts: node-b
+  become: true
+  roles:
+    - role: demo_web
+      tags: [demo]

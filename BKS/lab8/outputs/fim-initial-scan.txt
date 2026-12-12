@@ -1,0 +1,4 @@
+2026/12/09 16:43:23 wazuh-syscheckd: INFO: (6003): Monitoring path: '/opt/soc8', with options 'size | permissions | owner | group | mtime | inode | hash_md5 | hash_sha1 | hash_sha256 | realtime'.
+2026/12/09 16:43:23 wazuh-syscheckd: INFO: (6016): Directory set for real time monitoring: '/opt/soc8'.
+2026/12/09 16:43:23 wazuh-syscheckd: INFO: (6008): File integrity monitoring scan started.
+2026/12/09 16:43:24 wazuh-syscheckd: INFO: (6009): File integrity monitoring scan ended.

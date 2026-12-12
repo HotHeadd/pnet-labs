@@ -1,0 +1,64 @@
+---
+# Функциональные проверки матрицы доступа. Запуск: ansible-playbook playbooks/checks.yml
+# Разрешённый порт берётся из матрицы wg_allowed_tcp; остальные порты
+# демо-сервиса NODE-B должны быть недоступны сквозь туннель.
+- name: Проверка матрицы доступа с NODE-A
+  hosts: node-a
+  become: true
+  vars:
+    demo_ports: "{{ hostvars['node-b']['demo_web_ports'] }}"
+    allowed_port: "{{ wg_allowed_tcp | map(attribute='port') | first }}"
+    denied_ports: "{{ demo_ports | difference([allowed_port | int]) }}"
+  tasks:
+    - name: Разрешённое соединение NODE-A -> NODE-B:{{ allowed_port }}
+      ansible.builtin.uri:
+        url: "https://10.80.1.22:{{ allowed_port }}/"
+        validate_certs: false
+        status_code: 200
+        timeout: 5
+        use_proxy: false
+        follow_redirects: none
+      register: allowed_probe
+
+    - name: Check denied ports are blocked through the tunnel
+      ansible.builtin.uri:
+        url: "https://10.80.1.22:{{ item }}/"
+        validate_certs: false
+        status_code: 200
+        timeout: 3
+        use_proxy: false
+        follow_redirects: none
+      loop: "{{ denied_ports }}"
+      register: denied_probe
+      failed_when: false
+
+    - name: Assert matrix results
+      ansible.builtin.assert:
+        that:
+          - allowed_probe.status == 200
+          - denied_probe.results | map(attribute='status') | reject('eq', -1) | list | length == 0
+          - denied_probe.results | rejectattr('msg', 'search', 'timed out') | list | length == 0
+        success_msg: >-
+          Матрица подтверждена: порт {{ allowed_port }} разрешён,
+          заблокированные порты {{ denied_ports }} не отвечают.
+
+- name: Обратное направление NODE-B -> NODE-A запрещено
+  hosts: node-b
+  become: true
+  tasks:
+    - name: Probe NODE-A from NODE-B (must be blocked)
+      ansible.builtin.uri:
+        url: "https://10.80.1.21:443/"
+        validate_certs: false
+        status_code: 200
+        timeout: 3
+        use_proxy: false
+        follow_redirects: none
+      register: reverse_probe
+      failed_when: false
+
+    - name: Assert reverse direction blocked
+      ansible.builtin.assert:
+        that:
+          - reverse_probe.status == -1
+          - "'timed out' in reverse_probe.msg"

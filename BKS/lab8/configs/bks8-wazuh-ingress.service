@@ -1,0 +1,12 @@
+[Unit]
+Description=Restrict Wazuh agent ports to the management network
+Before=wazuh-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/bks8-wazuh-ingress.nft
+ExecStop=/usr/sbin/nft delete table inet bks8_wazuh
+
+[Install]
+WantedBy=multi-user.target

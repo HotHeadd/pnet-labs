@@ -1,0 +1,76 @@
+Starting wazuh-logtest v4.14.11
+Type one log per line
+
+
+**Phase 1: Completed pre-decoding.
+	full event: 'SOC8 peer=10.81.0.30 uri=/soc8/check'
+
+**Phase 2: Completed decoding.
+	name: 'soc8-http'
+	srcip: '10.81.0.30'
+	url: '/soc8/check'
+
+**Phase 3: Completed filtering (rules).
+	id: '100810'
+	level: '3'
+	description: 'SOC8: обращение к контрольному ресурсу'
+	groups: '['soc8']'
+	firedtimes: '1'
+	mail: 'False'
+**Alert to be generated.
+
+
+**Phase 1: Completed pre-decoding.
+	full event: 'SOC8 peer=10.81.0.30 uri=/soc8/check'
+
+**Phase 2: Completed decoding.
+	name: 'soc8-http'
+	srcip: '10.81.0.30'
+	url: '/soc8/check'
+
+**Phase 3: Completed filtering (rules).
+	id: '100810'
+	level: '3'
+	description: 'SOC8: обращение к контрольному ресурсу'
+	groups: '['soc8']'
+	firedtimes: '2'
+	mail: 'False'
+**Alert to be generated.
+
+
+**Phase 1: Completed pre-decoding.
+	full event: 'SOC8 peer=10.81.0.30 uri=/soc8/check'
+
+**Phase 2: Completed decoding.
+	name: 'soc8-http'
+	srcip: '10.81.0.30'
+	url: '/soc8/check'
+
+**Phase 3: Completed filtering (rules).
+	id: '100811'
+	level: '12'
+	description: 'SOC8: серия обращений с тестового адреса'
+	groups: '['soc8']'
+	firedtimes: '1'
+	frequency: '3'
+	mail: 'True'
+**Alert to be generated.
+
+
+**Phase 1: Completed pre-decoding.
+	full event: 'SOC8 peer=10.81.0.30 uri=/soc8/start'
+
+**Phase 2: Completed decoding.
+	name: 'soc8-http'
+	srcip: '10.81.0.30'
+	url: '/soc8/start'
+
+**Phase 3: Completed filtering (rules).
+	id: '100813'
+	level: '3'
+	description: 'SOC8: стартовый HTTP-запрос'
+	groups: '['soc8']'
+	firedtimes: '1'
+	mail: 'False'
+**Alert to be generated.
+

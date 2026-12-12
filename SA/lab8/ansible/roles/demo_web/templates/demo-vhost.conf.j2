@@ -1,0 +1,11 @@
+{% for port in demo_web_ports %}
+server {
+    listen {{ port }} ssl;
+    server_name {{ demo_web_server_name }};
+    ssl_certificate     {{ demo_web_cert_path }}/demo.crt;
+    ssl_certificate_key {{ demo_web_cert_path }}/demo.key;
+    root /var/www/demo;
+    index index.html;
+    add_header X-Demo "sa8-port-{{ port }}" always;
+}
+{% endfor %}

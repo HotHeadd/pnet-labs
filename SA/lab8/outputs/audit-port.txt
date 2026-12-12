@@ -1,0 +1,17 @@
+Initial matrix: TCP 443
+NODE-A -> NODE-B:443: HTTP 200, curl exit=0
+NODE-A -> NODE-B:8443: HTTP 000, curl exit=28
+Final matrix: TCP 8443
+
+PLAY RECAP *********************************************************************
+gw                         : ok=16   changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node-a                     : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+node-b                     : ok=36   changed=0    unreachable=0    failed=0    skipped=10   rescued=0    ignored=0
+
+NODE-A -> NODE-B:443: HTTP 000, curl exit=28
+NODE-A -> NODE-B:8443: HTTP 200, curl exit=0
+
+New SSH sessions from CTRL (no connection reuse):
+CTRL -> gw: gw
+CTRL -> node-a: node-a
+CTRL -> node-b: node-b

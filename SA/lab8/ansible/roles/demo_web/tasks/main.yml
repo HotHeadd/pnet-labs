@@ -1,0 +1,61 @@
+---
+- name: Install TLS certificate dependencies
+  ansible.builtin.apt:
+    name: python3-cryptography
+    state: present
+
+- name: Create certificate directory
+  ansible.builtin.file:
+    path: "{{ demo_web_cert_path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Generate demo private key
+  community.crypto.openssl_privatekey:
+    path: "{{ demo_web_cert_path }}/demo.key"
+    mode: "0600"
+
+- name: Generate certificate signing request
+  community.crypto.openssl_csr:
+    path: "{{ demo_web_cert_path }}/demo.csr"
+    privatekey_path: "{{ demo_web_cert_path }}/demo.key"
+    subject:
+      CN: "{{ demo_web_server_name }}"
+      O: "SA8 Lab"
+
+- name: Generate demo self-signed certificate
+  community.crypto.x509_certificate:
+    path: "{{ demo_web_cert_path }}/demo.crt"
+    csr_path: "{{ demo_web_cert_path }}/demo.csr"
+    privatekey_path: "{{ demo_web_cert_path }}/demo.key"
+    provider: selfsigned
+    selfsigned_not_after: "+825d"
+
+- name: Create demo web root
+  ansible.builtin.file:
+    path: /var/www/demo
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: Place demo index page
+  ansible.builtin.copy:
+    dest: /var/www/demo/index.html
+    content: |
+      <!doctype html>
+      <html><body><h1>NODE-B demo service (SA8)</h1>
+      <p>WireGuard + access matrix demo endpoint.</p></body></html>
+    owner: www-data
+    group: www-data
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Render demo vhosts for demo ports
+  ansible.builtin.template:
+    src: demo-vhost.conf.j2
+    dest: /etc/nginx/conf.d/demo.conf
+    mode: "0644"
+  notify: Reload nginx

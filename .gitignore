@@ -11,3 +11,7 @@ __pycache__/
 .codex/*
 !.codex/config.toml
 .claude/
+
+# СА-8: локальные секреты стенда (не коммитить)
+SA/lab8/ansible/.vault-pass
+SA/lab8/private/

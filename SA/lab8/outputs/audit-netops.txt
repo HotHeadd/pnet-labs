@@ -1,0 +1,12 @@
+$ sudo -l -U netops
+User netops may run the following commands on node-a:
+    (root) NOPASSWD: /usr/bin/wg show wg0 peers, /usr/bin/wg show wg0 latest-handshakes, /usr/sbin/nft list table
+inet sa8_filter, /usr/bin/systemctl is-active wg-quick@wg0.service, /usr/bin/systemctl is-active nftables.service
+
+As netops: permitted read-only operations
+wg show wg0 peers: OK
+nft list table inet sa8_filter: OK
+active
+
+Check sudo authorization without executing the command:
+systemctl stop wg-quick@wg0.service: denied

@@ -1,0 +1,34 @@
+#!/usr/sbin/nft -f
+# Правила стенда СА-8. Управляется Ansible (роль wireguard_node).
+# Матрица доступа задаётся переменной wg_allowed_tcp в inventory.
+
+flush ruleset
+
+table inet sa8_filter {
+    chain input {
+        type filter hook input priority 0; policy drop;
+        iifname "lo" accept
+        ct state established,related accept
+        ip protocol icmp accept
+        tcp dport 22 ct state new accept comment "management SSH"
+{% if wg_role == 'gateway' %}
+        udp dport {{ wg_listen_port }} ct state new accept comment "WireGuard listen"
+{% endif %}
+        # Вход на порты демо-сервиса; выбор разрешённого порта делает шлюз.
+        # demo_web_ports задан в host_vars node-b; на gw/node-a переменной нет — список пуст.
+        {% set input_tcp = demo_web_ports | default([]) %}
+{% for p in input_tcp %}
+        ip saddr {{ wg_vpn_net }} tcp dport {{ p }} ct state new accept comment "demo service {{ p }}"
+{% endfor %}
+    }
+{% if wg_firewall_matrix | bool %}
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+        ct state established,related accept
+{% for rule in wg_allowed_tcp %}
+        ip saddr {{ rule.src }} ip daddr {{ rule.dst }} tcp dport {{ rule.port }} accept comment "matrix {{ rule.src }} -> {{ rule.dst }}:{{ rule.port }}"
+{% endfor %}
+        counter drop comment "matrix default deny"
+    }
+{% endif %}
+}

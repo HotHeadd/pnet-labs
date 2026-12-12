@@ -1,0 +1,3 @@
+# Дополнительный peer шлюза (включается переименованием этого файла
+# в extra-peer.yml; исключение — обратно в .disabled).
+wg_extra_peers: [{name: node-c-reserved, public_key: "vKATuLXxpMZtUiz6srdh6LMiTh7G6YgBkPZzqg2so3E=", allowed_ips: ["10.80.1.23/32"]}]
