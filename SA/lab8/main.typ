@@ -5,10 +5,13 @@
 #let file-listing(path, caption, lines: none) = figure(
   {
     show raw: set text(size: 8.5pt)
-    let source = read(path)
-    raw(if lines == none { source.trim() } else {
-      source.split("\n").slice(0, lines).join("\n").trim()
-    }, block: true)
+    let source = read(path).split("\n")
+    let excerpt = if lines == none { source } else { source.slice(0, lines) }
+    let listing = excerpt
+      .filter(line => not line.trim().starts-with("#") or line.starts-with("#!"))
+      .map(line => line.replace(regex("[ \t]+#.*$"), ""))
+      .join("\n").trim()
+    raw(listing, block: true)
   },
   caption: caption,
   kind: raw,
